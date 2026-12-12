@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sa'opo 採譜闖關</title>
-<meta name="claude:search" content="給國小古謠隊學生玩的採譜教學闖關遊戲，素材是膽曼部落 Sa'opo 生活歌謠的三首歌：〈Tasoki 背帶〉、〈遠洋捕魚會唱的歌〉、〈漂亮手勢〉。玩家先學簡譜和五線譜的基礎，再聽真實田調錄音，分辨領唱與答唱、記歌詞、找主音，把音高和拍子寫成譜，最後逐小節檢查並蓋章定稿。畫面像一本攤開的方格筆記本，有音高曲線、琴鍵、簡譜和五線譜。也可以叫做簡譜聽寫遊戲、五線譜入門、民族音樂記譜練習">
+<meta name="claude:search" content="給國小古謠隊學生玩的採譜教學闖關遊戲，素材是膽曼部落 Sa'opo 生活歌謠全部九首，從〈Tasoki 背帶〉開始。玩家先學簡譜和五線譜的基礎，再聽真實田調錄音，分辨領唱與答唱、記歌詞、找主音，把音高和拍子寫成譜，最後逐小節檢查並蓋章定稿；之後每首歌各有一站，練弱起拍、三連音、變換拍號、反覆記號和第一第二結尾。畫面像一本攤開的方格筆記本，有音高曲線、琴鍵、簡譜和五線譜。也可以叫做簡譜聽寫遊戲、五線譜入門、民族音樂記譜練習">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <style>
@@ -47,7 +47,9 @@ button:disabled{cursor:default}
 <style>
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 10px;background:var(--paper);border-bottom:2px solid var(--ink)}
 .brand{background:none;border:0;padding:0;font:700 21px/1.2 var(--display)}
-.dots{display:flex;gap:5px;align-items:center}
+.dots{display:flex;gap:8px;align-items:center}
+.ptrack{width:150px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff}
+.pfill{height:100%;background:var(--red);transition:width .3s}
 .dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink)}
 .dots i.done{background:var(--red);border-color:var(--red)}
 .dots i.now{background:var(--mark)}
@@ -81,7 +83,7 @@ button:disabled{cursor:default}
 <section class="hero">
   <p class="eyebrow">膽曼部落 Sa'opo 生活歌謠　35 Tasoki 背帶</p>
   <h1>把長輩唱的歌，寫成看得見的譜</h1>
-  <p class="lede">〈Tasoki〉原本沒有譜，是膽曼部落的長輩用唱的傳下來的。老師和古謠隊把歌錄回來，再一個音一個音聽寫成簡譜，這件事叫做「採譜」。先跟著〈Tasoki〉走完四站，再自己採兩首新歌，你也會採譜。</p>
+  <p class="lede">〈Tasoki〉原本沒有譜，是膽曼部落的長輩用唱的傳下來的。老師和古謠隊把歌錄回來，再一個音一個音聽寫成簡譜，這件事叫做「採譜」。先跟著〈Tasoki〉走完四站，再自己採其他八首歌，你也會採譜。</p>
   <div class="curvewrap" id="heroCurve"></div>
   <div class="row">
     <span id="heroPlay"></span>
@@ -91,6 +93,9 @@ button:disabled{cursor:default}
 
 <style>
 .station{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;padding:20px 0;border-top:2px dashed var(--muted)}
+.part{font:700 clamp(22px,3.6vw,28px)/1.3 var(--display);margin:26px 0 0;padding-top:18px;border-top:4px double var(--ink);text-wrap:balance}
+.part+.station{border-top:0}
+.seal.two{font-size:21px;letter-spacing:-.04em}
 .seal{grid-row:span 2;width:58px;height:58px;display:grid;place-items:center;border:3px solid var(--red);border-radius:12px;color:var(--red);font:700 30px/1 var(--display);transform:rotate(-4deg)}
 .station h2{font:700 24px/1.3 var(--display);margin:0}
 .station p{margin:0;color:var(--muted)}
@@ -105,73 +110,10 @@ button:disabled{cursor:default}
 .linkbtn{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;font-size:14px;justify-self:start}
 @media (max-width:600px){.seal{width:46px;height:46px;font-size:24px}.levels{grid-column:1/-1}}
 </style>
-<p class="allclear" id="allClear" hidden>二十二關全部完成！三首歌你都採過了，老師採譜的每一步你也都走過了。</p>
-<section class="station">
-  <div class="seal">一</div>
-  <h2>到部落採歌</h2>
-  <p>先學會怎麼問、怎麼聽、怎麼記。</p>
-  <div class="levels">
-    <button class="lv" type="button" data-level="0"><b>1</b>先問，再錄</button>
-    <button class="lv" type="button" data-level="1"><b>2</b>誰在唱？</button>
-    <button class="lv" type="button" data-level="2"><b>3</b>記歌詞</button>
-  </div>
-</section>
-<section class="station">
-  <div class="seal">二</div>
-  <h2>讀譜教室</h2>
-  <p>認識兩種譜：簡譜用數字，五線譜用五條線。</p>
-  <div class="levels">
-    <button class="lv" type="button" data-level="3"><b>4</b>簡譜教室</button>
-    <button class="lv" type="button" data-level="4"><b>5</b>五線譜教室</button>
-    <button class="lv" type="button" data-level="5"><b>6</b>兩種譜對對看</button>
-  </div>
-</section>
-<section class="station">
-  <div class="seal">三</div>
-  <h2>回學校聽寫</h2>
-  <p>把聲音變成譜：音有多高、唱多長。</p>
-  <div class="levels">
-    <button class="lv" type="button" data-level="6"><b>7</b>找主音</button>
-    <button class="lv" type="button" data-level="7"><b>8</b>音高偵探</button>
-    <button class="lv" type="button" data-level="8"><b>9</b>拍子偵探</button>
-    <button class="lv" type="button" data-level="9"><b>10</b>一個字，好多音</button>
-  </div>
-</section>
-<section class="station">
-  <div class="seal">四</div>
-  <h2>聽校與定稿</h2>
-  <p>一小節一小節檢查，全部對了才蓋章。</p>
-  <div class="levels">
-    <button class="lv" type="button" data-level="10"><b>11</b>高還是低？</button>
-    <button class="lv" type="button" data-level="11"><b>12</b>小節檢查員</button>
-    <button class="lv" type="button" data-level="12"><b>13</b>蓋章定稿</button>
-  </div>
-</section>
-<section class="station">
-  <div class="seal">五</div>
-  <h2>再採一首：遠洋捕魚</h2>
-  <p>第 6 首〈32 遠洋捕魚會唱的歌〉：分成 A、B 兩段，最後停在低音 6。</p>
-  <div class="levels">
-    <button class="lv" type="button" data-level="13"><b>14</b>兩段與歌詞</button>
-    <button class="lv" type="button" data-level="14"><b>15</b>最後停在哪？</button>
-    <button class="lv" type="button" data-level="15"><b>16</b>音高偵探</button>
-    <button class="lv" type="button" data-level="16"><b>17</b>拍子偵探</button>
-    <button class="lv" type="button" data-level="17"><b>18</b>蓋章定稿</button>
-  </div>
-</section>
-<section class="station">
-  <div class="seal">六</div>
-  <h2>再採一首：漂亮手勢</h2>
-  <p>第 7 首〈7 漂亮手勢〉：唱到一半速度變快，最後回到開頭再唱一遍。</p>
-  <div class="levels">
-    <button class="lv" type="button" data-level="18"><b>19</b>速度變快了</button>
-    <button class="lv" type="button" data-level="19"><b>20</b>音高偵探</button>
-    <button class="lv" type="button" data-level="20"><b>21</b>拍子偵探</button>
-    <button class="lv" type="button" data-level="21"><b>22</b>蓋章定稿</button>
-  </div>
-</section>
+<p class="allclear" id="allClear" hidden></p>
+<div id="stations"></div>
 <footer class="credit">
-  <p>歌謠來源：臺東縣長濱鄉膽曼部落 Sa'opo 生活歌謠（第 5、6、7 首），115 年 5 月 16 日、6 月 14 日由寧埔國小古謠隊師生採錄。錄音與歌詞屬於部落共有，分享給別人之前，請先取得族人同意。製譜：賴奕芸。</p>
+  <p>歌謠來源：臺東縣長濱鄉膽曼部落 Sa'opo 生活歌謠（九首），115 年 5 月 16 日、6 月 14 日由寧埔國小古謠隊師生採錄。錄音與歌詞屬於部落共有，分享給別人之前，請先取得族人同意。製譜：賴奕芸。</p>
   <a class="linkbtn" id="siteLink" href="../">回採譜聽校網站（九首歌的譜、MIDI、錄音）</a>
   <button class="linkbtn" id="resetProgress" type="button">清除完成紀錄，重新開始</button>
 </footer>
@@ -226,6 +168,10 @@ button:disabled{cursor:default}
 .bar.now{background:var(--mark)}
 .bar.repeat{border-right:6px double var(--ink);padding-right:18px}
 .bar.final{border-right:6px double var(--ink)}
+.bar.repstart{border-left:6px double var(--ink);padding-left:18px}
+.bar.repstart::before{content:":";position:absolute;left:5px;bottom:calc(var(--jp)*1.55);font:700 var(--jp)/1 var(--body)}
+.rep{align-self:center;padding:0 4px;font:700 calc(var(--jp)*.9)/1 var(--body);letter-spacing:-.1em}
+.n .tp{position:absolute;left:50%;top:-1.05em;transform:translateX(-50%);font:700 .45em/1 var(--body);font-style:normal}
 .bar.repeat::after{content:":";position:absolute;right:5px;bottom:calc(var(--jp)*1.55);font:700 var(--jp)/1 var(--body)}
 .brk{flex-basis:100%;height:0}
 .n{position:relative;display:inline-grid;grid-template-rows:.45em 1.15em .3em .45em 1.05em;justify-items:center;min-width:1.3em;padding:0 .1em;font-size:var(--jp);line-height:1}
@@ -309,7 +255,7 @@ button:disabled{cursor:default}
   .durtag{padding:0 6px;font-size:12px}
   .stairs button{width:38px}
   .brand{font-size:18px;white-space:nowrap}
-  .dots i{display:none}
+  .ptrack{width:70px}
 }
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;max-width:min(92vw,30em);padding:10px 16px;background:var(--ink);color:#fff;border-radius:12px}
 </style>
@@ -329,7 +275,21 @@ const SLOW_RATIO = 0.75;                                  // 音檔是 0.75 倍�
 const SEMITONE = {1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11};
 const BEAT_CHOICES = [0.5, 1, 1.5, 2];
 const BEAT_NAME = {0.25: '四分之一拍', 0.5: '半拍', 0.75: '四分之三拍', 1: '1 拍', 1.5: '1 拍半', 2: '2 拍', 3: '3 拍', 4: '4 拍'};
-const STATIONS = ['到部落採歌', '讀譜教室', '回學校聽寫', '聽校與定稿', '再採一首：遠洋捕魚', '再採一首：漂亮手勢'];
+const STATIONS = [
+  {name: '到部落採歌', desc: '先學會怎麼問、怎麼聽、怎麼記。'},
+  {name: '讀譜教室', desc: '認識兩種譜：簡譜用數字，五線譜用五條線。'},
+  {name: '回學校聽寫', desc: '把聲音變成譜：音有多高、唱多長。'},
+  {name: '聽校與定稿', desc: '一小節一小節檢查，全部對了才蓋章。'},
+  {name: '第 1 首　21步舞', desc: '開頭只唱一拍的弱起拍，領唱、答唱輪流。'},
+  {name: '第 2 首　46 飲酒時會唱的歌', desc: '一個人獨唱開頭，一拍裡唱三個音的三連音。'},
+  {name: '第 3 首　47 Cangrah 阿嬤唱的歌謠', desc: '有的小節只有 2 拍，男生女生唱八度。'},
+  {name: '第 4 首　37.2 長輩要給年紀小的人酒時唱的歌', desc: '同一段旋律，唱兩段不同的歌詞。'},
+  {name: '第 6 首　32 遠洋捕魚會唱的歌', desc: '分成 A、B 兩段，最後停在低音 6。'},
+  {name: '第 7 首　7 漂亮手勢', desc: '唱到一半速度變快，最後回到開頭再唱一遍。'},
+  {name: '第 8 首　30 走走踏', desc: '反覆記號畫在小節的中間。'},
+  {name: '第 9 首　9 變調 na lo wan', desc: '反覆時有兩個不同的結尾。'},
+];
+const NUMERALS = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
 const STORE_KEY = 'tasoki-saipu-v1';
 
 /** 建立一個音：degree 0 是休止符；octave 1 高八度、-1 低八度；glide 表示滑到下一個音。 */
@@ -384,8 +344,131 @@ const HAND_SCORE = [
   [note(1, 0, 4, 'yan')],
 ];
 
+/** 帶有小節資訊的一小節：meter 拍數、pickup 弱起、partial 不完整的最後一小節、repeatStart／repeatEnd 反覆、alt 第幾結尾、final 終止線。 */
+const bar = (meta, notes) => Object.assign(notes, meta);
+const S1_SCORE = [
+  bar({meter: 1, pickup: true}, [note(5, -1, 0.5, 'Hoy'), note(6, -1, 0.5, '', true)]),
+  [note(1, 0, 3, 'yan'), note(1, 0, 1, 'hoy')],
+  [note(1, 0, 3, 'yan'), note(5, 0, 1, 'hoy')],
+  [note(6, 0, 1, 'yay', true), note(1, 1, 1, 'yo'), note(6, 0, 1, 'i'), note(5, 0, 1, 'ye')],
+  [note(3, 0, 1, 'yan'), note(5, 0, 0.5, 'o'), note(6, 0, 0.5), note(5, 0, 0.5), note(6, 0, 0.5), note(1, 0, 0.5, 'i'), note(1, 0, 0.5, 'ye')],
+  [note(1, 0, 1, 'yan'), note(5, 0, 1, 'ho'), note(3, 0, 1, 'way'), note(3, 0, 0.5, 'yo'), note(2, 0, 0.5)],
+  [note(1, 0, 3, 'in'), note(3, 0, 0.5, 'ho'), note(2, 0, 0.25, 'i'), note(3, 0, 0.25, 'yo')],
+  [note(1, 0, 3, 'in'), note(1, 0, 1, 'hoy')],
+  [note(1, 0, 4, 'yan')],
+  [{...note(1, 0, 3), tied: true}, note(0, 0, 1)],
+  bar({repeatStart: true}, [note(1, 0, 1, 'hey'), note(1, 0, 0.5, 'yo'), note(3, 0, 0.5), note(2, 0, 1, 'in'), note(3, 0, 1, 'hoy')]),
+  [note(5, 0, 3, 'yan'), note(5, 0, 0.5, 'ho'), note(6, 0, 0.5, 'wa')],
+  [note(1, 1, 1, 'i'), note(1, 1, 1, 'ya'), note(5, 0, 0.5, 'o'), note(6, 0, 0.5), note(1, 1, 1, 'hi')],
+  [note(1, 1, 4, 'yan')],
+  [{...note(1, 1, 2), tied: true}, note(0, 0, 1), note(5, 0, 1, 'hoy')],
+  [note(6, 0, 1, 'yai', true), note(1, 1, 1, 'yo'), note(6, 0, 1, 'i'), note(5, 0, 1, 'ye')],
+  [note(3, 0, 1, 'yan'), note(5, 0, 0.5, 'o'), note(6, 0, 0.5), note(5, 0, 0.5), note(6, 0, 0.5), note(1, 0, 0.5, 'i'), note(1, 0, 0.5, 'ye')],
+  [note(1, 0, 1, 'yan'), note(5, 0, 1, 'ho'), note(3, 0, 1, 'way'), note(3, 0, 0.5, 'yo'), note(2, 0, 0.5)],
+  [note(1, 0, 3, 'in'), note(3, 0, 0.5, 'ho'), note(2, 0, 0.25, 'i'), note(3, 0, 0.25, 'yo')],
+  [note(1, 0, 3, 'in'), note(1, 0, 1, 'hoy')],
+  [note(1, 0, 4, 'yan')],
+  bar({repeatEnd: true}, [{...note(1, 0, 3), tied: true}, note(0, 0, 1)]),
+];
+const S2_SCORE = [
+  [note(1, 0, 1.5, 'Ho'), note(6, -1, 0.25, 'i'), note(6, -1, 0.25, 'yan'), note(5, -1, 2)],
+  [note(6, -1, 0.75, 'hoy'), note(5, -1, 0.25), note(3, 0, 1, 'yan'), note(2, 0, 0.75, 'ho'), note(3, 0, 0.25), note(1, 0, 1, 'ay')],
+  [note(6, -1, 0.75, 'ye'), note(5, -1, 0.25), note(6, -1, 1, 'yan'), note(1, 0, 0.5, 'i'), note(1, 0, 0.5, 'ya'), {...note(5, 0, 1 / 3, 'oy'), tuplet: 3}, {...note(6, 0, 1 / 3), tuplet: 3, tupMid: true}, {...note(5, 0, 1 / 3), tuplet: 3}],
+  [note(3, 0, 0.75, 'yan'), note(2, 0, 0.25), note(3, 0, 0.25, 'hay'), note(3, 0, 0.25, 'yo'), note(2, 0, 0.5), note(1, 0, 1.5, 'in'), note(1, 0, 0.5, 'hoy')],
+  [note(1, 0, 4, 'yan')],
+  [note(5, -1, 1.5, 'ho'), note(6, -1, 0.5, 'i'), note(1, 0, 1, 'ye'), {...note(6, -1, 1 / 3, 'yan'), tuplet: 3}, {...note(5, -1, 1 / 3), tuplet: 3, tupMid: true}, {...note(6, -1, 1 / 3), tuplet: 3}],
+  [note(6, -1, 0.75, 'ha'), note(1, 0, 0.25, 'o'), note(2, 0, 0.5, 'wa'), note(3, 0, 0.5, 'ho'), note(1, 0, 1, 'i'), note(6, -1, 0.75, 'ye'), note(5, -1, 0.25)],
+  [note(6, -1, 0.75, 'yan'), note(6, -1, 0.25, 'ho'), {...note(3, 0, 1 / 3, 'ay'), tuplet: 3}, {...note(3, 0, 1 / 3, 'ay'), tuplet: 3, tupMid: true}, {...note(2, 0, 1 / 3, 'yo'), tuplet: 3}, note(1, 0, 1.5, 'in'), note(5, 0, 0.25, 'hoy'), note(3, 0, 0.25)],
+  [note(5, 0, 0.75, 'yan'), note(1, 1, 0.25, 'ho'), note(6, 0, 0.5, 'i'), note(6, 0, 0.25, 'ye'), note(5, 0, 0.25), note(6, 0, 0.75, 'yan'), note(1, 0, 0.25, 'ho'), note(3, 0, 0.5, 'way'), note(3, 0, 0.25, 'yo'), note(2, 0, 0.25)],
+  bar({repeatEnd: true}, [note(1, 0, 1.5, 'in'), note(1, 0, 0.5, 'hoy'), note(1, 0, 2, 'yan')]),
+];
+const S3_SCORE = [
+  [note(1, 0, 1.5, 'he'), note(3, 0, 0.5, 'ya'), note(2, 0, 1.5, 'o'), note(1, 0, 0.5, 'ho')],
+  [note(3, 0, 0.5, 'i'), note(2, 0, 0.5, 'ya'), note(1, 0, 0.5, 'o'), note(2, 0, 0.5, 'hay'), note(1, 0, 2, 'yan')],
+  bar({meter: 2}, [{...note(1, 0, 2), tied: true}]),
+  bar({repeatStart: true}, [note(1, 0, 1.5, 'he'), note(3, 0, 0.5, 'ya'), note(2, 0, 1.5, 'o'), note(1, 0, 0.5, 'ho')]),
+  [note(3, 0, 0.5, 'i'), note(2, 0, 0.5, 'ya'), note(1, 0, 0.5, 'o'), note(2, 0, 0.5, 'hay'), note(1, 0, 1.5, 'yan'), note(6, 0, 0.5, 'ho')],
+  [note(5, 0, 0.5, 'i'), note(6, 0, 0.5, 'ya'), note(5, 0, 0.5, 'o'), note(3, 0, 0.5, 'hi'), note(2, 0, 1.5, 'yan'), note(3, 0, 0.5, 'o')],
+  [note(5, 0, 0.5, 'i'), note(3, 0, 0.5, 'ya'), note(2, 0, 0.5, 'o'), note(3, 0, 0.5, 'hi'), note(5, 0, 1.5, 'yan'), note(2, 0, 0.5, 'ho')],
+  [note(3, 0, 0.5, 'i'), note(2, 0, 0.5, 'ya'), note(1, 0, 1, 'hi'), note(1, 0, 2, 'yan')],
+  bar({meter: 2, repeatEnd: true}, [{...note(1, 0, 2), tied: true}]),
+];
+const S4_SCORE = [
+  [note(2, 0, 1.5, 'I'), note(2, 0, 0.25, 'dang', true), note(5, 0, 0.25), note(5, 0, 1, 'aw'), note(3, 0, 0.5), note(2, 0, 0.5, 'i')],
+  [note(3, 0, 0.5, 'dang'), note(2, 0, 0.5), note(1, 0, 0.5, 'aw'), note(3, 0, 0.5, 'a'), note(2, 0, 2, 'ko')],
+  bar({meter: 2}, [{...note(2, 0, 2), tied: true}]),
+  [note(2, 0, 0.5, 'i'), note(2, 0, 1, 'ni'), note(1, 0, 0.5), note(6, -1, 1, 'i'), note(2, 0, 1, 'ni')],
+  [note(5, -1, 0.5, 'ko'), note(1, 0, 1), note(3, 0, 0.5, 'ta'), note(2, 0, 0.5, 'kid'), note(1, 0, 0.5, 'a'), note(6, -1, 0.5, 'ko'), note(5, -1, 0.5)],
+  [note(5, -1, 0.5, 'la'), note(5, -1, 0.5, 'ya'), note(6, -1, 0.5, 'pen'), note(5, -1, 0.5, 'i'), note(5, -1, 2, 'dang')],
+  bar({meter: 2}, [{...note(5, -1, 2), tied: true}]),
+  [note(2, 0, 1.5, 'la'), note(2, 0, 0.25, 'ya', true), note(5, 0, 0.25), note(5, 0, 1, 'pen'), note(3, 0, 0.5), note(2, 0, 0.5, 'la')],
+  [note(3, 0, 0.5, 'ya'), note(2, 0, 0.5), note(1, 0, 0.5, 'pen'), note(3, 0, 0.5, 'i'), note(2, 0, 2, 'dang')],
+  bar({meter: 2}, [{...note(2, 0, 2), tied: true}]),
+  [note(2, 0, 0.5, 'i'), note(2, 0, 1, 'ti'), note(1, 0, 0.5), note(6, -1, 1, 'ni'), note(2, 0, 1)],
+  [note(5, -1, 0.5, 'ko'), note(1, 0, 1), note(3, 0, 0.5, 'ta'), note(2, 0, 0.5, 'kid'), note(1, 0, 0.5, 'a'), note(6, -1, 0.5, 'ko'), note(5, -1, 0.5)],
+  [note(5, -1, 0.5, 'la'), note(5, -1, 0.5, 'ya'), note(6, -1, 0.5, 'pen'), note(5, -1, 0.5, 'i'), note(5, -1, 2, 'dang')],
+  bar({meter: 2, repeatEnd: true}, [{...note(5, -1, 2), tied: true}]),
+];
+const S8_SCORE = [
+  bar({meter: 1, pickup: true}, [note(5, 0, 0.5, 'ho'), note(1, 1, 0.5, 'i')]),
+  [note(1, 1, 1, 'yan'), note(1, 1, 1, 'ho'), note(6, 0, 0.5, 'i'), note(1, 1, 0.5), note(6, 0, 0.5, 'ye'), note(5, 0, 0.5)],
+  [note(5, 0, 1, 'yan'), note(5, 0, 0.5, 'hoy'), note(1, 1, 0.5, 'yan'), note(2, 1, 1, 'i'), note(3, 1, 0.5, 'ya'), note(1, 1, 0.5)],
+  [note(6, 0, 0.5, 'o'), note(5, 0, 0.5, 'ho'), note(1, 1, 1, 'ay'), note(6, 0, 0.5, 'yan'), note(5, 0, 1.5)],
+  [{...note(5, 0, 2), tied: true}, note(0, 0, 0.5), note(1, 1, 0.5, 'Ho'), note(6, 0, 0.5, 'i'), note(1, 1, 0.5, 'ya')],
+  [note(2, 1, 1, 'hoy'), note(3, 1, 0.75, 'yan'), note(1, 1, 0.25, 'na'), note(6, 0, 0.5, 'i'), note(5, 0, 0.5, 'ya'), note(3, 0, 0.5, 'o'), note(2, 0, 0.5, 'ho')],
+  [note(1, 0, 1, 'ay'), note(1, 0, 1, 'yan'), note(0, 0, 0.5), note(1, 1, 0.5, 'Ho'), note(1, 1, 0.5, 'i'), note(1, 1, 0.5, 'ya')],
+  [note(5, 0, 1, 'hoy'), note(6, 0, 0.75, 'yan'), note(1, 1, 0.25, 'na'), note(6, 0, 0.5, 'i'), note(5, 0, 0.5, 'ya'), note(3, 0, 0.5, 'o'), note(2, 0, 0.5, 'ho')],
+  [note(1, 0, 1, 'ay'), note(1, 0, 1, 'yan'), note(3, 0, 1, 'Ha'), note(5, 0, 1, 'hen')],
+  [note(6, 0, 0.5, 'i'), note(5, 0, 0.5, 'ye'), note(3, 0, 0.5, 'yan'), note(2, 0, 0.5), note(1, 0, 0.5, 'i'), note(1, 0, 0.5), note(3, 0, 0.5, 'ya'), note(2, 0, 0.5, 'o')],
+  [note(1, 0, 1, 'hay'), note(1, 0, 3, 'yan')],
+  [{...note(1, 0, 2), tied: true}, {...note(3, 0, 0.5, 'i'), repStart: true}, note(5, 0, 0.5, 'ya'), note(2, 0, 0.5, 'o'), note(3, 0, 0.5, 'ho')],
+  [note(5, 0, 1, 'in'), note(6, 0, 0.5, 'hoy'), note(5, 0, 0.5), note(5, 0, 2, 'yan')],
+  [{...note(5, 0, 2), tied: true, repEnd: true}, note(0, 0, 0.5), note(1, 1, 0.5, 'Ho'), note(6, 0, 0.5, 'i'), note(1, 1, 0.5, 'ya')],
+  [note(2, 1, 1, 'hoy'), note(3, 1, 0.75, 'yan'), note(1, 1, 0.25, 'na'), note(6, 0, 0.5, 'i'), note(5, 0, 0.5, 'ya'), note(3, 0, 0.5, 'o'), note(2, 0, 0.5, 'ho')],
+  [note(1, 0, 1, 'ay'), note(1, 0, 1, 'yan'), note(0, 0, 0.5), note(1, 1, 0.5, 'Ho'), note(1, 1, 0.5, 'i'), note(1, 1, 0.5, 'ya')],
+  [note(5, 0, 1, 'hoy'), note(6, 0, 0.75, 'yan'), note(1, 1, 0.25, 'na'), note(6, 0, 0.5, 'i'), note(5, 0, 0.5, 'ya'), note(3, 0, 0.5, 'o'), note(2, 0, 0.5, 'ho')],
+  [note(1, 0, 1, 'ay'), note(1, 0, 1, 'yan'), note(3, 0, 1, 'Ha'), note(5, 0, 1, 'hen')],
+  [note(6, 0, 0.5, 'i'), note(5, 0, 0.5, 'ye'), note(3, 0, 0.5, 'yan'), note(2, 0, 0.5), note(1, 0, 0.5, 'i'), note(1, 0, 0.5), note(3, 0, 0.5, 'ya'), note(2, 0, 0.5, 'o')],
+  [note(1, 0, 1, 'hay'), note(1, 0, 3, 'yan')],
+  bar({meter: 2, partial: true, final: true}, [{...note(1, 0, 2), tied: true}]),
+];
+const S9_SCORE = [
+  bar({meter: 1, pickup: true}, [note(5, 0, 0.5, 'na'), note(6, 0, 0.5, 'lo')]),
+  [note(1, 1, 1, 'wan'), note(1, 1, 1, 'hay'), note(6, 0, 1.5, 'yo', true), note(5, 0, 0.5, 'ho')],
+  [note(3, 0, 1, 'yan'), note(5, 0, 1, 'ho'), note(6, 0, 1, 'wa'), note(1, 1, 1, 'hay')],
+  [note(1, 1, 4, 'yan')],
+  bar({repeatEnd: true, alt: 1}, [{...note(1, 1, 2), tied: true}, note(0, 0, 1), note(0, 0, 1)]),
+  bar({alt: 2}, [note(1, 1, 2), note(0, 0, 1), note(1, 1, 0.5, 'na'), note(1, 1, 0.5, 'lo')]),
+  [note(2, 1, 3, 'wan'), note(3, 1, 0.5, 'hay'), note(2, 1, 0.5)],
+  [note(1, 1, 0.5, 'yo'), note(6, 0, 1), note(5, 0, 0.5, 'ho'), note(5, 0, 2, 'yan')],
+  [note(1, 1, 1.5, 'ho'), note(6, 0, 0.5, 'ni'), note(1, 1, 1, 'hay'), note(2, 1, 0.5, 'yo'), note(3, 1, 0.5)],
+  [note(1, 1, 1, 'in'), note(6, 0, 1, 'hay'), note(6, 0, 1, 'ye'), note(6, 0, 0.5, 'yay'), note(5, 0, 0.5)],
+  [note(1, 0, 1.5, 'na'), note(2, 0, 0.5, 'lu'), note(3, 0, 2, 'wan')],
+  [{...note(3, 0, 2), tied: true}, note(0, 0, 1), note(5, 0, 0.5, 'na'), note(6, 0, 0.5, 'lo')],
+  [note(1, 1, 1, 'wan'), note(1, 1, 1, 'hay', true), note(6, 0, 1, 'ye'), note(5, 0, 0.5, 'yan'), note(3, 0, 0.5)],
+  [note(2, 0, 0.5, 'ho'), note(3, 0, 0.5, 'wa'), note(5, 0, 0.5, 'i'), note(5, 0, 0.5, 'yo'), note(3, 0, 0.5, 'i'), note(2, 0, 0.5), note(1, 0, 1, 'yen')],
+  [note(0, 0, 0.5), note(1, 0, 0.5, 'ho'), note(1, 0, 1, 'hay'), note(1, 0, 2, 'yay')],
+  [{...note(1, 0, 4), tied: true}],
+  bar({meter: 2}, [note(0, 0, 1), {...note(5, 0, 0.5, 'na'), repStart: true}, note(6, 0, 0.5, 'lo')]),
+  [note(1, 1, 1, 'wan'), note(1, 1, 1, 'hay'), note(6, 0, 1.5, 'yo', true), note(5, 0, 0.5, 'ho')],
+  [note(3, 0, 1, 'yan'), note(5, 0, 1, 'ho'), note(6, 0, 1, 'wa'), note(6, 0, 1, 'hay')],
+  [note(5, 0, 4, 'yan')],
+  bar({repeatEnd: true, alt: 1}, [{...note(5, 0, 2), tied: true}, note(0, 0, 1), note(0, 0, 1)]),
+  bar({alt: 2}, [note(5, 0, 2), note(0, 0, 1), note(1, 1, 0.5, 'na'), note(1, 1, 0.5, 'lo')]),
+  [note(2, 1, 3, 'wan'), note(3, 1, 0.5, 'hay'), note(2, 1, 0.5)],
+  [note(1, 1, 0.5, 'yo'), note(6, 0, 1), note(5, 0, 0.5, 'ho'), note(5, 0, 2, 'yan')],
+  [note(1, 1, 1.5, 'ho'), note(6, 0, 0.5, 'ni'), note(1, 1, 1, 'hay'), note(2, 1, 0.5, 'yo'), note(3, 1, 0.5)],
+  [note(1, 1, 1, 'in'), note(6, 0, 1, 'hay'), note(6, 0, 1, 'ye'), note(6, 0, 0.5, 'yay'), note(5, 0, 0.5)],
+  [note(1, 0, 1.5, 'na'), note(2, 0, 0.5, 'lu'), note(3, 0, 2, 'wan')],
+  [{...note(3, 0, 2), tied: true}, note(0, 0, 1), note(5, 0, 0.5, 'na'), note(6, 0, 0.5, 'lo')],
+  [note(1, 1, 1, 'wan'), note(1, 1, 1, 'hay', true), note(6, 0, 1, 'ye'), note(5, 0, 0.5, 'yan'), note(3, 0, 0.5)],
+  [note(2, 0, 0.5, 'ho'), note(3, 0, 0.5, 'wa'), note(5, 0, 0.5, 'i'), note(5, 0, 0.5, 'yo'), note(3, 0, 0.5, 'i'), note(2, 0, 0.5), note(1, 0, 1, 'yen')],
+  [note(0, 0, 0.5), note(1, 0, 0.5, 'ho'), note(1, 0, 1, 'hay'), note(1, 0, 2, 'yay')],
+  bar({final: true}, [{...note(1, 0, 4), tied: true}]),
+];
+
 /**
- * 三首歌。tonicHz 是錄音裡 1（Do）的實際音高；follow 是第一遍演唱時每小節開始的真實秒（[秒, 小節索引]），
+ * 九首歌。tonicHz 是錄音裡 1（Do）的實際音高；follow 是第一遍演唱時每小節開始的真實秒（[秒, 小節索引]），
  * 由音高分析把定稿譜對齊錄音得到，用來在看譜時標出正在唱的小節。
  */
 const SONGS = {
@@ -395,6 +478,18 @@ const SONGS = {
     tonicHz: 440 * 2 ** ((65 - 69 - 0.33) / 12), score: FISH_SCORE},
   hand: {key: 'hand', title: '7 漂亮手勢', audio: '第7首/第7首_0.75倍慢速.mp3', tempo: 76,
     tonicHz: 440 * 2 ** ((65 - 69 + 0.37) / 12), score: HAND_SCORE},
+  s1: {key: 's1', title: '21步舞', audio: '第1首/第1首_0.75倍慢速.mp3', tempo: 129,
+    tonicHz: 440 * 2 ** ((61 - 69 - 0.23) / 12), score: S1_SCORE},
+  s2: {key: 's2', title: '46 飲酒時會唱的歌', audio: '第2首/第2首_0.75倍慢速.mp3', tempo: 70,
+    tonicHz: 440 * 2 ** ((62 - 69 + 0.37) / 12), score: S2_SCORE},
+  s3: {key: 's3', title: '47 Cangrah 阿嬤唱的歌謠', audio: '第3首/第3首_0.75倍慢速.mp3', tempo: 119,
+    tonicHz: 440 * 2 ** ((62 - 69 + 0.47) / 12), score: S3_SCORE},
+  s4: {key: 's4', title: '37.2 長輩要給年紀小的人酒時唱的歌', audio: '第4首/第4首_0.75倍慢速.mp3', tempo: 120,
+    tonicHz: 440 * 2 ** ((59 - 69 - 0.43) / 12), score: S4_SCORE},
+  s8: {key: 's8', title: '30 走走踏', audio: '第8首/第8首_0.75倍慢速.mp3', tempo: 107,
+    tonicHz: 440 * 2 ** ((64 - 69 - 0.03) / 12), score: S8_SCORE},
+  s9: {key: 's9', title: '9 變調 na lo wan', audio: '第9首/第9首_0.75倍慢速.mp3', tempo: 109,
+    tonicHz: 440 * 2 ** ((62 - 69 + 0.27) / 12), score: S9_SCORE},
 };
 // 〈漂亮手勢〉第 4 小節起改成每分鐘 130 拍
 HAND_SCORE.forEach((bar, barIndex) => bar.forEach(item => { item.bpm = barIndex >= 3 ? 130 : 76; }));
@@ -670,6 +765,7 @@ function noteCell(item, {tag = 'span', index = null, arrow = null} = {}) {
   const digit = el('span', {class: 'dg'}, item.degree === null ? '？' : String(item.degree));
   if (item.beats === 1.5 || item.beats === 0.75) digit.append(el('i', {class: 'aug'}, '·'));
   if (arrow) digit.append(el('i', {class: 'gl'}, arrow));
+  if (item.tupMid) digit.append(el('i', {class: 'tp'}, '3'));
   cell.append(
     el('span', {class: 'hi'}, item.octave > 0 ? '●' : ''),
     digit,
@@ -692,7 +788,9 @@ function staticBar(items, {following = null, firstIndex = null, label = ''} = {}
   items.forEach((item, position) => {
     const next = items[position + 1] || following;
     const arrow = item.glide && next && next.degree ? (pitchHeight(next) > pitchHeight(item) ? '↗' : '↘') : null;
+    if (item.repStart) bar.append(el('span', {class: 'rep', 'aria-label': '反覆從這裡開始'}, '‖:'));
     bar.append(noteCell(item, {index: firstIndex === null ? null : firstIndex + position, arrow}), ...extensionCells(item));
+    if (item.repEnd) bar.append(el('span', {class: 'rep', 'aria-label': '反覆到這裡'}, ':‖'));
   });
   return bar;
 }
@@ -868,12 +966,13 @@ const svgNode = (tag, attrs) => {
 /**
  * 畫一小節五線譜，和簡譜共用同一份音符資料。
  * @param {Array} items 音符
- * @param {{clef?: boolean, time?: boolean, endBar?: 'single'|'repeat'|'end'|'none', width?: number, height?: number, spacing?: number, tieOut?: boolean}} [options]
+ * @param {{clef?: boolean, time?: boolean|string, begRepeat?: boolean, endBar?: 'single'|'repeat'|'end'|'none', width?: number, height?: number, spacing?: number, tieOut?: boolean}} [options]
+ *   time：true 表示 4/4，也可以給 '2/4'。begRepeat：小節開頭畫反覆記號
  *   tieOut：這小節最後一個音要連到下一小節。小節內的連結線和從上一小節連過來的線，依音符的 tied 自動畫出
  *   height 是圖高（有很低的音時要留高一點），spacing 是每個音占的寬度
  * @returns {{holder: HTMLElement, svg: SVGElement|null, noteX: number[]}} noteX 是每個音符頭左緣的 x 座標
  */
-function staffBar(items, {clef = false, time = false, endBar = 'single', width = 0, height = 96, spacing = 42, tieOut = false} = {}) {
+function staffBar(items, {clef = false, time = false, begRepeat = false, endBar = 'single', width = 0, height = 96, spacing = 42, tieOut = false} = {}) {
   const holder = el('span', {class: 'staff'});
   const result = {holder, svg: null, noteX: []};
   if (!VF) {
@@ -890,20 +989,36 @@ function staffBar(items, {clef = false, time = false, endBar = 'single', width =
     context.setStrokeStyle('#1c2731');
     const stave = new VF.Stave(0, 0, fullWidth - 1, {space_above_staff_ln: 2.6});
     const barTypes = {single: VF.Barline.type.SINGLE, repeat: VF.Barline.type.REPEAT_END, end: VF.Barline.type.END, none: VF.Barline.type.NONE};
-    stave.setBegBarType(VF.Barline.type.NONE);
+    stave.setBegBarType(begRepeat ? VF.Barline.type.REPEAT_BEGIN : VF.Barline.type.NONE);
     stave.setEndBarType(barTypes[endBar]);
     if (clef) stave.addClef('treble');
-    if (time) stave.addTimeSignature('4/4');
+    if (time) stave.addTimeSignature(time === true ? '4/4' : time);
     stave.setContext(context).draw();
     const staveNotes = items.map(item => {
       const isRest = item.degree === 0;
-      const staveNote = new VF.StaveNote({keys: [isRest ? 'b/4' : staffKey(item)], duration: STAFF_DURATION[item.beats] + (isRest ? 'r' : ''), auto_stem: true});
+      const duration = item.tuplet ? '8' : STAFF_DURATION[item.beats];
+      const staveNote = new VF.StaveNote({keys: [isRest ? 'b/4' : staffKey(item)], duration: duration + (isRest ? 'r' : ''), auto_stem: true});
       if ([0.75, 1.5, 3].includes(item.beats)) VF.Dot.buildAndAttach([staveNote]);
       return staveNote;
     });
+    // 三連音：每三個音一組，三個音平分一拍
+    const tuplets = [];
+    for (let index = 0; index < items.length; index += 1) {
+      if (items[index].tuplet && items[index + 2] && items[index + 2].tuplet) {
+        tuplets.push(new VF.Tuplet(staveNotes.slice(index, index + 3), {num_notes: 3, notes_occupied: 2}));
+        index += 2;
+      }
+    }
     const beams = VF.Beam.generateBeams(staveNotes);
-    VF.Formatter.FormatAndDraw(context, stave, staveNotes);
+    // 小節中間的反覆記號，用不佔拍子的小節線音符插進去
+    const tickables = items.flatMap((item, index) => [
+      ...(item.repStart ? [new VF.BarNote(VF.Barline.type.REPEAT_BEGIN)] : []),
+      staveNotes[index],
+      ...(item.repEnd ? [new VF.BarNote(VF.Barline.type.REPEAT_END)] : []),
+    ]);
+    VF.Formatter.FormatAndDraw(context, stave, tickables);
     beams.forEach(beam => beam.setContext(context).draw());
+    tuplets.forEach(tuplet => tuplet.setContext(context).draw());
     const drawTie = (first, last) => new VF.StaveTie({first_note: first, last_note: last, first_indices: [0], last_indices: [0]}).setContext(context).draw();
     items.forEach((item, index) => {
       if (!item.tied) return;
@@ -1020,20 +1135,30 @@ function pitchWorksheet({barIndexes, fixedKeys = [], onSolved}) {
  * @param {[number, number]} config.followRange 「聽長輩唱，看譜」播放的真實秒範圍
  */
 function finalLevel({id, songKey, station, title, mission, rows, marks = {}, endMarks = {}, repeatAt = [], finalBar = false, follow, followRange, tempoText, steps = null, doneNote}) {
+  const meterOf = items => (items.pickup || items.partial ? null : `${items.meter || 4}/4`);
   return {id, song: songKey, station, title, mission, mount(body, complete) {
     const target = SONGS[songKey];
     const score = target.score;
     const sheet = el('div', {class: 'jp score'});
     const flat = score.flat();
     let runningIndex = 0;
+    let shownMeter = '4/4';
     const duos = score.map((items, barIndex) => {
       const following = score[barIndex + 1] ? score[barIndex + 1][0] : null;
       const bar = staticBar(items, {following, firstIndex: runningIndex});
       bar.dataset.bar = barIndex;
-      if (repeatAt.includes(barIndex)) bar.classList.add('repeat');
-      if (finalBar && barIndex === score.length - 1) bar.classList.add('final');
+      const endRepeat = Boolean(items.repeatEnd) || repeatAt.includes(barIndex);
+      const isFinal = Boolean(items.final) || (finalBar && barIndex === score.length - 1);
+      const meter = meterOf(items);
+      const meterChange = barIndex > 0 && meter && meter !== shownMeter ? meter : '';
+      if (meter) shownMeter = meter;
+      items.staffTime = barIndex === 0 ? '4/4' : meterChange || false;
+      if (items.repeatStart) bar.classList.add('repstart');
+      if (endRepeat) bar.classList.add('repeat');
+      if (isFinal) bar.classList.add('final');
+      const leftTags = [items.alt ? `${items.alt}.` : '', meterChange, marks[barIndex] || ''].filter(Boolean);
       const label = el('span', {class: 'duolabel'},
-        el('span', {}, marks[barIndex] ? el('b', {class: 'mark'}, marks[barIndex]) : ''),
+        el('span', {}, ...leftTags.map(text => el('b', {class: 'mark'}, text))),
         el('span', {}, endMarks[barIndex] ? el('b', {class: 'mark'}, endMarks[barIndex]) : ''));
       const duo = el('span', {class: 'duo'}, label, bar);
       if (barIndex && rows.includes(barIndex)) sheet.append(el('span', {class: 'brk'}));
@@ -1044,8 +1169,8 @@ function finalLevel({id, songKey, station, title, mission, rows, marks = {}, end
     /** 簡譜排好之後，量出每小節的寬度，在它上面畫出一樣寬的五線譜。 */
     const drawStaves = () => duos.forEach(({duo, bar, items, barIndex}) => {
       const next = score[barIndex + 1];
-      const endBar = repeatAt.includes(barIndex) ? 'repeat' : finalBar && barIndex === score.length - 1 ? 'end' : 'single';
-      const staff = staffBar(items, {clef: rows.includes(barIndex), time: barIndex === 0, width: bar.getBoundingClientRect().width, height: 104,
+      const endBar = items.repeatEnd || repeatAt.includes(barIndex) ? 'repeat' : items.final || (finalBar && barIndex === score.length - 1) ? 'end' : 'single';
+      const staff = staffBar(items, {clef: rows.includes(barIndex), time: items.staffTime, begRepeat: Boolean(items.repeatStart), width: bar.getBoundingClientRect().width, height: 104,
         spacing: window.innerWidth < 600 ? 27 : 36,
         endBar, tieOut: Boolean(next && next[0].tied)});
       duo.insertBefore(staff.holder, bar);
@@ -1070,7 +1195,8 @@ function finalLevel({id, songKey, station, title, mission, rows, marks = {}, end
       el('div', {class: 'scorehead'}, el('h3', {}, target.title), el('span', {}, `五線譜＋簡譜　1＝C　4/4　${tempoText}　製譜：賴奕芸`)), sheet);
     const stampButton = el('button', {class: 'btn primary', type: 'button', disabled: true}, '蓋章定稿');
     const checks = el('div', {class: 'checks'});
-    ['每個小節都是 4 拍', '歌詞照實際聽到的寫', '分享之前，會先問膽曼部落的長輩'].forEach((text, index) => {
+    const mixedMeter = score.some(items => meterOf(items) && meterOf(items) !== '4/4');
+    [mixedMeter ? '每個小節的拍數都跟拍號一樣' : '每個小節都是 4 拍', '歌詞照實際聽到的寫', '分享之前，會先問膽曼部落的長輩'].forEach((text, index) => {
       const box = el('input', {type: 'checkbox', id: `finalCheck${index}`});
       box.addEventListener('change', () => { stampButton.disabled = !Array.from(checks.querySelectorAll('input')).every(input => input.checked); });
       checks.append(el('label', {for: `finalCheck${index}`}, box, text));
@@ -1122,16 +1248,34 @@ function rhythmLevel({id, songKey, station, title, mission, barIndex, clip, lege
         el('div', {class: 'legend'}, sample(0.5, '半拍'), sample(1, '1 拍'), sample(1.5, '1 拍半'), sample(2, '2 拍'))));
     }
     body.append(el('div', {class: 'panel'},
-      el('div', {class: 'row'}, recordingButton(`▶ 聽第 ${barIndex + 1} 小節`, clip[0], clip[1]), speedControl()),
+      el('div', {class: 'row'}, recordingButton(`▶ 聽第 ${barName(barIndex, SONGS[songKey].score)} 小節`, clip[0], clip[1]), speedControl()),
       editor.sheet, editor.meter, editor.totalLine, actions, line));
   }};
+}
+
+/**
+ * 小節號照老師印出來的譜：弱起拍不編號，第一、第二結尾編成 4a、4b。
+ * @param {number} barIndex 小節索引
+ * @param {Array} score 整首歌的譜
+ * @returns {string} 例如 '3'、'4a'
+ */
+function barName(barIndex, score) {
+  let number = 1;
+  const names = score.map(items => {
+    if (items.pickup) return '弱起';
+    if (items.alt === 1) return `${number}a`;
+    if (items.alt === 2) return `${number++}b`;
+    return String(number++);
+  });
+  return names[barIndex];
 }
 
 /** 音高偵探關（新的兩首歌用）：聽錄音，把「？」換成數字。 */
 function pitchLevel({id, songKey, station, title, mission, barIndexes, clip, doneNote}) {
   return {id, song: songKey, station, title, mission, mount(body, complete) {
     const worksheet = pitchWorksheet({barIndexes, fixedKeys: [`${barIndexes[0]}:0`], onSolved: () => complete(doneNote)});
-    const label = barIndexes.length > 1 ? `▶ 聽第 ${barIndexes[0] + 1}～${barIndexes[barIndexes.length - 1] + 1} 小節` : `▶ 聽第 ${barIndexes[0] + 1} 小節`;
+    const names = barIndexes.map(barIndex => barName(barIndex, SONGS[songKey].score));
+    const label = names.length > 1 ? `▶ 聽第 ${names[0]}～${names[names.length - 1]} 小節` : `▶ 聽第 ${names[0]} 小節`;
     body.append(el('div', {class: 'panel'},
       el('div', {class: 'row'}, recordingButton(label, clip[0], clip[1]), speedControl()),
       worksheet.sheet,
@@ -1151,7 +1295,7 @@ function mountQuizChain(body, questions, onDone) {
   ask(0);
 }
 
-/* ================= 二十二個關卡 ================= */
+/* ================= 關卡（Tasoki 四站＋其他八首各一站） ================= */
 const LEVELS = [
   {
     id: 'ask', station: 0, title: '先問，再錄',
@@ -1679,12 +1823,162 @@ const LEVELS = [
     follow: BAR_START.map((start, index) => [start, index]), followRange: [0.35, PASS_END],
     steps: ['先問長輩，同意了才錄音', '分出領唱和答唱，記下歌詞', '放慢錄音，找到主音', '寫下每個音有多高', '寫下每個音唱多長，每小節 4 拍',
       '照實際唱的記下轉音和滑音', '答唱只記女聲的高度', '一小節一小節聽校，全部對了才定稿'],
-    doneNote: '恭喜定稿！老師定稿之後，這首歌的譜就會鎖起來，不能再亂改。九首歌都這樣一小節一小節聽校，才變成古謠隊現在練唱用的譜。接下來換你自己採兩首新歌。',
+    doneNote: '恭喜定稿！老師定稿之後，這首歌的譜就會鎖起來，不能再亂改。九首歌都這樣一小節一小節聽校，才變成古謠隊現在練唱用的譜。接下來換你自己採其他八首歌。',
   }),
 
-  /* ---------- 第五站：第 6 首〈32 遠洋捕魚會唱的歌〉 ---------- */
+  /* ---------- 第 1 首〈21步舞〉 ---------- */
   {
-    id: 'fish-ab', song: 'fish', station: 4, title: '兩段與歌詞',
+    id: 's1-intro', song: 's1', station: 4, title: '弱起拍',
+    mission: '〈21步舞〉一開口的「Hoy」只唱了一拍，然後才進入第 1 小節。先聽開頭，再回答問題。',
+    mount(body, complete) {
+      body.append(el('div', {class: 'panel'}, el('div', {class: 'row'}, recordingButton('▶ 聽開頭', 0.3, 4.8), speedControl())));
+      mountQuizChain(body, [
+        {question: '譜上第 1 小節前面只有一拍的「Hoy」（低音 5、低音 6），這一拍叫什麼？', options: [
+          {text: '弱起拍', correct: true, reply: '對！歌從一小節的最後一拍開始唱，這一拍叫弱起拍，不算在小節數裡。'},
+          {text: '休止符', reply: '休止符是不出聲。這一拍有唱「Hoy」。'},
+          {text: '反覆記號', reply: '反覆記號是回去再唱一次，跟開頭這一拍無關。'}]},
+        {question: '再聽一次開頭。「Hoy yan … hoy yan」唱完以後，誰接著唱？', options: [
+          {text: '大家一起答唱', correct: true, reply: '對！譜上第 2 小節最後一拍寫著「答」。一個人領唱，大家答唱。'},
+          {text: '同一個人繼續唱', reply: '再聽一次：第 2 小節最後的「hoy」，聲音是不是變多了？'}]},
+      ], () => complete('這首歌是領唱、答唱輪流兩組。第 10 小節到最後要再唱一次，譜上用「‖:」和「:‖」框起來。'));
+    },
+  },
+  pitchLevel({
+    id: 's1-pitch', songKey: 's1', station: 4, title: '音高偵探',
+    mission: '這是答唱的第 3、4 小節。聽錄音，把「？」換成數字。第一個音已經幫你寫好了。',
+    barIndexes: [3, 4], clip: [4.7, 8.7],
+    doneNote: '第 3 小節的 6 滑上高音 1；第 4 小節的「o」一個字轉了 5 6 5 6 四個音。',
+  }),
+  rhythmLevel({
+    id: 's1-rhythm', songKey: 's1', station: 4, title: '拍子偵探',
+    mission: '第 10 小節有長有短。點音符換長度，湊滿 4 拍。',
+    barIndex: 10, clip: [18.4, 20.5],
+    doneNote: '「hey」1 拍，「yo」轉了兩個半拍，「in」和「hoy」各 1 拍。',
+  }),
+  finalLevel({
+    id: 's1-final', songKey: 's1', station: 4, title: '蓋章定稿',
+    mission: '注意開頭的弱起拍和第 10 小節的反覆記號。一邊看譜一邊聽，做完三項檢查，就可以蓋章定稿。',
+    rows: [0, 4, 7, 10, 13, 16, 19], marks: {0: '領', 10: '領'}, endMarks: {2: '答', 14: '答'}, tempoText: '每分鐘 129 拍',
+    follow: [[0.32, 0], [0.86, 1], [2.81, 2], [4.82, 3], [6.71, 4], [8.63, 5], [10.55, 6], [12.5, 7], [14.3, 8], [16.1, 9], [18.53, 10], [20.42, 11], [22.37, 12], [24.29, 13], [26.21, 14], [28.46, 15], [30.38, 16], [32.3, 17], [34.22, 18], [36.17, 19], [38.09, 20], [39.89, 21]], followRange: [0.3, 41.4],
+    doneNote: '第 1 首定稿！錄音裡第 10 到 21 小節真的唱了兩遍，譜上用反覆記號，就不用再寫一次。',
+  }),
+
+  /* ---------- 第 2 首〈46 飲酒時會唱的歌〉 ---------- */
+  {
+    id: 's2-intro', song: 's2', station: 5, title: '三連音',
+    mission: '這首歌有幾個地方，一拍裡平平均均唱了三個音，譜上會在三個音上面寫一個小小的 3。先聽第 3 小節。',
+    mount(body, complete) {
+      body.append(el('div', {class: 'panel'}, el('div', {class: 'row'}, recordingButton('▶ 聽第 3 小節', 7.7, 11.8), speedControl()),
+        el('div', {class: 'jp big'}, staticBar(SONGS.s2.score[2]))));
+      mountQuizChain(body, [
+        {question: '第 3 小節最後的「oy」，在一拍裡唱了幾個音？', options: [
+          {text: '1 個', reply: '再聽最後一拍：聲音有沒有轉？'},
+          {text: '2 個', reply: '再數一次，最後一拍轉了好幾下。'},
+          {text: '3 個', correct: true, reply: '對！5、6、5 三個音平分一拍，叫做三連音。'}]},
+        {question: '這首歌一開始，是誰在唱？', extras: [recordingButton('▶ 聽開頭', 0.4, 6.0)], options: [
+          {text: '一個人獨唱', correct: true, reply: '對，譜上寫「獨唱」；第 2 小節起大家一起唱，譜上寫「眾」。'},
+          {text: '大家一起唱', reply: '再聽一次開頭，一開始只有一個人的聲音。'}]},
+      ], () => complete('這首歌一共有三組三連音，在第 3、6、8 小節。三連音的三個音一樣長，加起來是一拍。'));
+    },
+  },
+  pitchLevel({
+    id: 's2-pitch', songKey: 's2', station: 5, title: '音高偵探',
+    mission: '這是第 2 小節，大家開始一起唱。聽錄音，把「？」換成數字。第一個音已經幫你寫好了。',
+    barIndexes: [1], clip: [4.3, 7.9],
+    doneNote: '第 2 小節用到低音 6、低音 5 和 1、2、3。這首歌也只用 1、2、3、5、6 五個音。',
+  }),
+  rhythmLevel({
+    id: 's2-rhythm', songKey: 's2', station: 5, title: '拍子偵探',
+    mission: '最後一小節的三個字都唱 1，只是長短不一樣。點音符換長度，湊滿 4 拍。',
+    barIndex: 9, clip: [34.0, 38.1],
+    doneNote: '「in」1 拍半、「hoy」半拍、「yan」2 拍。',
+  }),
+  finalLevel({
+    id: 's2-final', songKey: 's2', station: 5, title: '蓋章定稿',
+    mission: '找找看譜上的三連音。一邊看譜一邊聽，做完三項檢查，就可以蓋章定稿。',
+    rows: [0, 2, 4, 6, 8], marks: {0: '獨唱', 1: '眾'}, tempoText: '每分鐘 70 拍',
+    follow: [[0.44, 0], [4.37, 1], [7.85, 2], [11.72, 3], [15.08, 4], [18.74, 5], [22.91, 6], [26.51, 7], [30.38, 8], [34.13, 9]], followRange: [0.4, 38.0],
+    doneNote: '第 2 首定稿！老師是看著紅筆改過的譜，一小節一小節口述，才改成這一版。',
+  }),
+
+  /* ---------- 第 3 首〈47 Cangrah 阿嬤唱的歌謠〉 ---------- */
+  {
+    id: 's3-intro', song: 's3', station: 6, title: '2 拍的小節',
+    mission: '這首歌大部分的小節是 4 拍，可是第 3 小節和最後一小節只有 2 拍，譜上會先寫「2/4」。',
+    mount(body, complete) {
+      body.append(el('div', {class: 'panel'}, el('div', {class: 'row'}, recordingButton('▶ 聽第 1～3 小節', 0.8, 7.9), speedControl())));
+      mountQuizChain(body, [
+        {question: '譜上寫「2/4」，是什麼意思？', options: [
+          {text: '這一小節有 2 拍', correct: true, reply: '對！上面的數字是一小節有幾拍；4/4 就是一小節 4 拍。'},
+          {text: '這一小節唱 2 次', reply: '唱兩次要用反覆記號，不是 2/4。'},
+          {text: '速度變成 2 倍', reply: '速度用「♩＝數字」寫，2/4 說的是拍數。'}]},
+        {question: '這首歌男生比女生低八度，唱的是同一個旋律。老師的譜記的是哪一個？', options: [
+          {text: '女生的旋律', correct: true, reply: '對，跟〈Tasoki〉一樣只記女聲主旋律，男聲低八度不另外記。'},
+          {text: '男生的旋律', reply: '老師的規則是只記女聲主旋律。'}]},
+      ], () => complete('2/4 的小節常常出現在一句唱完、長音拉住的地方。這首歌第 3 小節和最後一小節都是這樣。'));
+    },
+  },
+  pitchLevel({
+    id: 's3-pitch', songKey: 's3', station: 6, title: '音高偵探',
+    mission: '這是第 4、5 小節。聽錄音，把「？」換成數字。第一個音已經幫你寫好了。',
+    barIndexes: [3, 4], clip: [7.6, 12.9],
+    doneNote: '「he ya o ho」和「i ya o hay yan」在這首歌唱了好幾次，記住它們的音，後面就好認了。',
+  }),
+  rhythmLevel({
+    id: 's3-rhythm', songKey: 's3', station: 6, title: '拍子偵探',
+    mission: '第 1 小節的「he」和「o」唱得長，「ya」和「ho」很短。點音符換長度，湊滿 4 拍。',
+    barIndex: 0, clip: [0.8, 3.9],
+    doneNote: '長的「he」「o」各唱 1 拍半，短的「ya」「ho」各唱半拍，加起來正好 4 拍。',
+  }),
+  finalLevel({
+    id: 's3-final', songKey: 's3', station: 6, title: '蓋章定稿',
+    mission: '注意拍號從 4/4 換到 2/4 再換回來。一邊看譜一邊聽，做完三項檢查，就可以蓋章定稿。',
+    rows: [0, 3, 6], tempoText: '每分鐘 119 拍',
+    follow: [[0.86, 0], [3.8, 1], [6.47, 2], [7.73, 3], [10.25, 4], [12.8, 5], [15.41, 6], [17.63, 7], [19.85, 8]], followRange: [0.8, 21.0],
+    doneNote: '第 3 首定稿！拍號每換一次，譜上都要重新寫清楚。',
+  }),
+
+  /* ---------- 第 4 首〈37.2 長輩要給年紀小的人酒時唱的歌〉 ---------- */
+  {
+    id: 's4-intro', song: 's4', station: 7, title: '一樣的旋律',
+    mission: '這首歌分成第一段和第二段。聽兩段的開頭，比一比。',
+    mount(body, complete) {
+      body.append(el('div', {class: 'panel'}, el('div', {class: 'row'},
+        recordingButton('▶ 聽第一段開頭', 0.4, 7.7), recordingButton('▶ 聽第二段開頭', 19.0, 26.8), speedControl())));
+      mountQuizChain(body, [
+        {question: '兩段的旋律一樣嗎？', options: [
+          {text: '一樣，只有歌詞不同', correct: true, reply: '對！第一段唱「I dang aw」，第二段唱「la ya pen」，音高都一樣。'},
+          {text: '完全不一樣', reply: '再聽一次：兩段的高高低低是不是一樣？'}]},
+        {question: '第 3 小節前面寫著「2/4」，這一小節有幾拍？', options: [
+          {text: '2 拍', correct: true, reply: '對，這首歌第 3、7、10、14 小節都是 2 拍。'},
+          {text: '4 拍', reply: '4/4 才是 4 拍。'},
+          {text: '3 拍', reply: '看拍號上面的數字。'}]},
+      ], () => complete('老師的譜上還註明：唱到「idang」的地方，要換成對方的名字。'));
+    },
+  },
+  pitchLevel({
+    id: 's4-pitch', songKey: 's4', station: 7, title: '音高偵探',
+    mission: '這是第一段的第 4、5 小節，有好幾個低音。聽錄音，把「？」換成數字。第一個音已經幫你寫好了。',
+    barIndexes: [3, 4], clip: [8.0, 14.8],
+    doneNote: '第 4、5 小節用到低音 5、低音 6 和 1、2、3。',
+  }),
+  rhythmLevel({
+    id: 's4-rhythm', songKey: 's4', station: 7, title: '拍子偵探',
+    mission: '第 6 小節前四個字很短，最後的「dang」拉得很長。點音符換長度，湊滿 4 拍。',
+    barIndex: 5, clip: [14.6, 17.6],
+    doneNote: '「la ya pen i」各半拍，「dang」先唱 2 拍，再連到下一小節多唱 2 拍。',
+  }),
+  finalLevel({
+    id: 's4-final', songKey: 's4', station: 7, title: '蓋章定稿',
+    mission: '第一段和第二段的譜幾乎一樣，只有歌詞不同。一邊看譜一邊聽，做完三項檢查，就可以蓋章定稿。',
+    rows: [0, 3, 7, 10], marks: {0: '第一段', 7: '第二段'}, tempoText: '每分鐘 120 拍',
+    follow: [[0.5, 0], [3.77, 1], [6.35, 2], [8.14, 3], [11.53, 4], [14.68, 5], [17.41, 6], [19.15, 7], [22.45, 8], [25.21, 9], [27.17, 10], [30.5, 11], [33.71, 12], [36.38, 13]], followRange: [0.45, 37.5],
+    doneNote: '第 4 首定稿！錄音裡長輩把兩段唱了兩遍，所以結尾有反覆記號。',
+  }),
+
+  /* ---------- 第 6 首〈32 遠洋捕魚會唱的歌〉 ---------- */
+  {
+    id: 'fish-ab', song: 'fish', station: 8, title: '兩段與歌詞',
     mission: '〈遠洋捕魚會唱的歌〉分成兩段，老師在譜上標 A 和 B。先聽兩段，再幫老師決定一個字要不要寫。',
     mount(body, complete) {
       body.append(el('div', {class: 'panel'},
@@ -1703,7 +1997,7 @@ const LEVELS = [
     },
   },
   {
-    id: 'fish-end', song: 'fish', station: 4, title: '最後停在哪？',
+    id: 'fish-end', song: 'fish', station: 8, title: '最後停在哪？',
     mission: '〈Tasoki〉唱完停在 1。這首歌唱到最後一個長音，停在哪一個音？先聽錄音，再按下面的音比一比。',
     mount(body, complete) {
       const candidates = [note(1, 0, 1), note(5, -1, 1), note(6, -1, 1)];
@@ -1727,29 +2021,29 @@ const LEVELS = [
     },
   },
   pitchLevel({
-    id: 'fish-pitch', songKey: 'fish', station: 4, title: '音高偵探',
+    id: 'fish-pitch', songKey: 'fish', station: 8, title: '音高偵探',
     mission: '這是 B 段的第 7、8 小節。聽錄音，把「？」換成數字。第一個音已經幫你寫好了。',
     barIndexes: [6, 7], clip: [14.8, 20.05],
     doneNote: '這兩小節用到 1、2、3 和低音 6。整首〈遠洋捕魚會唱的歌〉只用 1、2、3、5、6 這五個音，和〈Tasoki〉一樣。',
   }),
   rhythmLevel({
-    id: 'fish-rhythm', songKey: 'fish', station: 4, title: '拍子偵探',
+    id: 'fish-rhythm', songKey: 'fish', station: 8, title: '拍子偵探',
     mission: '第 2 小節有兩個字拉得比較長、兩個字很短。點音符，換成對的長度，湊滿 4 拍。',
     barIndex: 1, clip: [2.85, 5.3],
     doneNote: '「in」和「yan」各唱 1 拍半，「hoy」和「hay」各唱半拍。1 拍半在簡譜寫成數字右邊加一點；「in」後面的紅色箭頭是滑音，聲音從 3 滑上去。',
   }),
   finalLevel({
-    id: 'fish-final', songKey: 'fish', station: 4, title: '蓋章定稿',
+    id: 'fish-final', songKey: 'fish', station: 8, title: '蓋章定稿',
     mission: '第 6 首校完了！上面是五線譜、下面是簡譜。一邊看譜一邊聽，做完三項檢查，就可以蓋章定稿。',
     rows: [0, 3, 5, 7], marks: {0: 'A', 5: 'B'}, repeatAt: [9], tempoText: '每分鐘 107 拍',
     follow: [[0.83, 0], [2.96, 1], [5.18, 2], [7.75, 3], [10.0, 4], [12.19, 5], [14.92, 6], [17.5, 7], [19.95, 8], [22.3, 9]],
     followRange: [0.75, 23.7],
-    doneNote: '第 6 首定稿！錄音裡長輩把 A、B 兩段唱了兩遍，所以譜的最後有反覆記號。下一站是最後一首。',
+    doneNote: '第 6 首定稿！錄音裡長輩把 A、B 兩段唱了兩遍，所以譜的最後有反覆記號。',
   }),
 
-  /* ---------- 第六站：第 7 首〈7 漂亮手勢〉 ---------- */
+  /* ---------- 第 7 首〈7 漂亮手勢〉 ---------- */
   {
-    id: 'hand-tempo', song: 'hand', station: 5, title: '速度變快了',
+    id: 'hand-tempo', song: 'hand', station: 9, title: '速度變快了',
     mission: '〈漂亮手勢〉唱到一半，速度會改變。聽兩個片段，找出哪裡不一樣。',
     mount(body, complete) {
       body.append(el('div', {class: 'panel'},
@@ -1769,28 +2063,105 @@ const LEVELS = [
     },
   },
   pitchLevel({
-    id: 'hand-pitch', songKey: 'hand', station: 5, title: '音高偵探',
+    id: 'hand-pitch', songKey: 'hand', station: 9, title: '音高偵探',
     mission: '這是快的那一段裡的第 10、11 小節。聽錄音，把「？」換成數字。第一個音已經幫你寫好了。',
     barIndexes: [9, 10], clip: [31.25, 35.1],
-    doneNote: '寫好了！這首歌也只用 1、2、3、5、6 五個音。三首歌都是這樣，這是很多阿美族歌謠常見的音階。',
+    doneNote: '寫好了！這首歌也只用 1、2、3、5、6 五個音。九首 Sa\'opo 生活歌謠全都只用這五個音。',
   }),
   rhythmLevel({
-    id: 'hand-rhythm', songKey: 'hand', station: 5, title: '拍子偵探',
+    id: 'hand-rhythm', songKey: 'hand', station: 9, title: '拍子偵探',
     mission: '第 7 小節的「yen」拉得很長，後面的「yo」一個字轉了三個音。點音符換長度，湊滿 4 拍。',
     barIndex: 6, clip: [25.9, 27.85],
     doneNote: '「yen」唱 2 拍，簡譜在數字後面加一條橫線；「yo」轉了三個音：半拍、1 拍、半拍。',
   }),
   finalLevel({
-    id: 'hand-final', songKey: 'hand', station: 5, title: '蓋章定稿',
+    id: 'hand-final', songKey: 'hand', station: 9, title: '蓋章定稿',
     mission: '最後一首校完了！注意譜上的速度記號、反覆記號和 D.C.。一邊看譜一邊聽，做完三項檢查，就可以蓋章定稿。',
     rows: [0, 3, 6, 9, 12], marks: {0: '領／答', 3: '♩＝130'}, endMarks: {14: 'D.C.'}, repeatAt: [2], finalBar: true,
     tempoText: '每分鐘 76 拍，第 4 小節起 130 拍',
     follow: [[0.45, 0], [4.02, 1], [7.3, 2], [10.53, 0], [14.19, 1], [17.4, 2], [20.63, 3], [22.49, 4], [24.26, 5], [26.0, 6],
       [27.77, 7], [29.57, 8], [31.37, 9], [33.23, 10], [34.97, 11], [36.98, 12], [38.84, 13], [40.7, 14]],
     followRange: [0.4, 43.2],
-    doneNote: '三首歌都定稿了！你跟老師一樣，從部落的錄音一路寫到看得懂的譜。想看九首歌完整的譜和錄音，可以回到採譜聽校網站。',
+    doneNote: '第 7 首定稿！速度記號、反覆記號和 D.C. 你都看懂了。',
+  }),
+  /* ---------- 第 8 首〈30 走走踏〉 ---------- */
+  {
+    id: 's8-intro', song: 's8', station: 10, title: '小節中間的反覆',
+    mission: '第 11 小節中間有「‖:」，第 13 小節中間有「:‖」。聽聽看，長輩怎麼唱這一段。',
+    mount(body, complete) {
+      body.append(el('div', {class: 'panel'}, el('div', {class: 'row'}, recordingButton('▶ 聽第 11～14 小節', 29.3, 42.5), speedControl()),
+        el('div', {class: 'jp big'}, ...[10, 11, 12].map(index => staticBar(SONGS.s8.score[index])))));
+      mountQuizChain(body, [
+        {question: '「‖:」到「:‖」中間這一句（i ya o ho in hoy yan），要怎麼唱？', options: [
+          {text: '唱兩次', correct: true, reply: '對！唱到「:‖」就回到「‖:」，再唱一次。'},
+          {text: '跳過不唱', reply: '反覆記號是要多唱，不是跳過。'},
+          {text: '只唱一次', reply: '再聽一次錄音，這一句唱了幾次？'}]},
+        {question: '歌一開始的「ho i」在第 1 小節前面，只有一拍。這叫什麼？', options: [
+          {text: '弱起拍', correct: true, reply: '對，〈21步舞〉和〈變調 na lo wan〉也是弱起拍開頭。'},
+          {text: '休止符', reply: '休止符不出聲，「ho i」有唱。'}]},
+      ], () => complete('反覆記號不一定畫在小節線上，也可以畫在小節中間。這首歌從「i ya o ho」開始反覆，唱兩次以後才接「Ho i ya」。'));
+    },
+  },
+  pitchLevel({
+    id: 's8-pitch', songKey: 's8', station: 10, title: '音高偵探',
+    mission: '這是第 8、9 小節。聽錄音，把「？」換成數字。第一個音已經幫你寫好了。',
+    barIndexes: [8, 9], clip: [21.4, 27.1],
+    doneNote: '第 9 小節一路往下走：6 5 3 2 1 1，再回到 3 2。',
+  }),
+  rhythmLevel({
+    id: 's8-rhythm', songKey: 's8', station: 10, title: '拍子偵探',
+    mission: '第 12 小節的「hoy」唱兩個短音，「yan」拉得很長。點音符換長度，湊滿 4 拍。',
+    barIndex: 12, clip: [31.9, 34.7],
+    doneNote: '「in」1 拍、「hoy」兩個半拍、「yan」2 拍，再連到下一小節。',
+  }),
+  finalLevel({
+    id: 's8-final', songKey: 's8', station: 10, title: '蓋章定稿',
+    mission: '找找看小節中間的反覆記號。一邊看譜一邊聽，做完三項檢查，就可以蓋章定稿。',
+    rows: [0, 4, 7, 10, 13, 16, 19], tempoText: '每分鐘 107 拍',
+    follow: [[0.44, 0], [1.22, 1], [4.28, 2], [7.43, 3], [10.22, 4], [13.31, 5], [15.86, 6], [18.77, 7], [21.56, 8], [24.29, 9], [27.02, 10], [29.45, 11], [32.03, 12], [34.67, 13], [35.99, 11], [37.31, 12], [39.83, 13], [42.32, 14], [44.78, 15], [47.57, 16], [50.42, 17], [53.12, 18], [55.73, 19], [58.28, 20]], followRange: [0.43, 59.5],
+    doneNote: '第 8 首定稿！「Ho i ya … ay yan」這一句唱了好幾次，記熟一句，後面就跟得上。',
+  }),
+
+  /* ---------- 第 9 首〈9 變調 na lo wan〉 ---------- */
+  {
+    id: 's9-intro', song: 's9', station: 11, title: '兩個結尾',
+    mission: '第 4 小節有兩種寫法，上面標著「1.」和「2.」。聽聽看第一次和第二次唱到這裡，有什麼不同。',
+    mount(body, complete) {
+      body.append(el('div', {class: 'panel'}, el('div', {class: 'row'},
+        recordingButton('▶ 聽第一次', 0.5, 7.6), recordingButton('▶ 聽第二次', 7.9, 17.4), speedControl()),
+        el('div', {class: 'jp big'}, ...[4, 5].map(index => staticBar(SONGS.s9.score[index], {label: `${index - 3}.`})))));
+      mountQuizChain(body, [
+        {question: '第二次唱到第 4 小節時，要唱哪一個？', options: [
+          {text: '標「1.」的結尾', reply: '「1.」是第一次唱的。'},
+          {text: '標「2.」的結尾', correct: true, reply: '對！第一次唱「1.」，回到開頭再唱一次，第二次就跳到「2.」接下去。'}]},
+        {question: '「1.」的結尾最後是休止符，「2.」的結尾最後多唱了什麼？', options: [
+          {text: '「na lo」兩個字', correct: true, reply: '對，「2.」最後唱「na lo」，接到第 5 小節的「wan」。'},
+          {text: '什麼都沒唱', reply: '再聽第二次的錄音，結尾後面還有兩個字。'}]},
+      ], () => complete('這種寫法叫「第一結尾、第二結尾」。老師把兩個結尾編成 4a、4b，後面的小節號就能跟手寫譜一樣。'));
+    },
+  },
+  pitchLevel({
+    id: 's9-pitch', songKey: 's9', station: 11, title: '音高偵探',
+    mission: '這是第 1、2 小節。聽錄音，把「？」換成數字。第一個音已經幫你寫好了。',
+    barIndexes: [1, 2], clip: [1.0, 4.95],
+    doneNote: '第 1 小節從高音 1 往下唱，第 2 小節又一路爬回高音 1。',
+  }),
+  rhythmLevel({
+    id: 's9-rhythm', songKey: 's9', station: 11, title: '拍子偵探',
+    mission: '第 9 小節的「na」比較長，「lu」很短，「wan」拉得最長。點音符換長度，湊滿 4 拍。',
+    barIndex: 10, clip: [24.95, 27.1],
+    doneNote: '「na」1 拍半、「lu」半拍、「wan」2 拍，再連到下一小節。',
+  }),
+  finalLevel({
+    id: 's9-final', songKey: 's9', station: 11, title: '蓋章定稿',
+    mission: '最後一首！找找看兩組「1.」「2.」結尾。看譜時，紅框會跟著錄音走完第一段。做完三項檢查，就可以蓋章定稿。',
+    rows: [0, 4, 6, 9, 12, 16, 20, 22, 25, 28], marks: {0: '第一段', 16: '第二段'}, tempoText: '每分鐘 109 拍',
+    follow: [[0.56, 0], [1.1, 1], [3.05, 2], [4.85, 3], [6.53, 4], [8.0, 0], [9.23, 1], [11.3, 2], [13.4, 3], [14.96, 5], [17.3, 6], [19.01, 7], [21.08, 8], [23.06, 9], [25.07, 10], [27.05, 11], [29.02, 12], [30.88, 13], [33.01, 14], [35.35, 15]], followRange: [0.5, 37.3],
+    doneNote: '九首歌全部定稿！你已經把膽曼部落的 Sa\'opo 生活歌謠，從錄音一路寫成了譜。想看九首歌完整的譜、MIDI 和錄音，可以回到採譜聽校網站。',
   }),
 ];
+// 依站別排好，「下一關」就會照首頁的順序走
+LEVELS.sort((first, second) => first.station - second.station);
 
 /* ================= 畫面切換與進度 ================= */
 const home = byId('home');
@@ -1804,12 +2175,31 @@ function loadSaved() {
   try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; }
   catch (error) { return {}; }
 }
+/** 首頁的站別：前四站跟著〈Tasoki〉學，後面每首歌一站。 */
+function mountStations() {
+  const holder = byId('stations');
+  STATIONS.forEach((station, stationIndex) => {
+    if (stationIndex === 4) holder.append(el('h2', {class: 'part'}, '其他八首：自己採採看'));
+    const numeral = NUMERALS[stationIndex];
+    const levels = el('div', {class: 'levels'});
+    LEVELS.forEach((level, index) => {
+      if (level.station !== stationIndex) return;
+      levels.append(el('button', {class: 'lv', type: 'button', 'data-level': index, onclick: () => openLevel(index)}, el('b', {}, String(index + 1)), level.title));
+    });
+    holder.append(el('section', {class: 'station'},
+      el('div', {class: `seal${numeral.length > 1 ? ' two' : ''}`}, numeral),
+      el('h2', {}, station.name), el('p', {}, station.desc), levels));
+  });
+}
 function refreshProgress() {
   const doneCount = LEVELS.filter(level => state.done[level.id]).length;
-  const dots = LEVELS.map((level, index) => el('i', {class: `${state.done[level.id] ? 'done' : ''}${state.view === index ? ' now' : ''}`}));
-  byId('dots').replaceChildren(...dots, el('span', {class: 'count'}, `完成 ${doneCount} / ${LEVELS.length}`));
+  byId('dots').replaceChildren(
+    el('span', {class: 'ptrack'}, el('span', {class: 'pfill', style: `width:${(doneCount / LEVELS.length * 100).toFixed(1)}%`})),
+    el('span', {class: 'count'}, `完成 ${doneCount} / ${LEVELS.length}`));
   document.querySelectorAll('[data-level]').forEach(button => button.classList.toggle('done', Boolean(state.done[LEVELS[Number(button.dataset.level)].id])));
-  byId('allClear').hidden = doneCount < LEVELS.length;
+  const allClear = byId('allClear');
+  allClear.textContent = `${LEVELS.length} 關全部完成！九首歌你都採過了，老師採譜的每一步你也都走過了。`;
+  allClear.hidden = doneCount < LEVELS.length;
 }
 function showHome() {
   stopAll();
@@ -1846,7 +2236,7 @@ function openLevel(index) {
   };
   stage.replaceChildren(
     el('header', {class: 'lvhead'},
-      el('p', {class: 'eyebrow'}, `第${'一二三四五六'[level.station]}站　${STATIONS[level.station]}　第 ${index + 1} 關／共 ${LEVELS.length} 關`),
+      el('p', {class: 'eyebrow'}, `第${NUMERALS[level.station]}站　${STATIONS[level.station].name}　第 ${index + 1} 關／共 ${LEVELS.length} 關`),
       el('h2', {}, level.title), el('p', {class: 'mission'}, level.mission)),
     body, noteBox,
     el('div', {class: 'row lvnav'}, el('button', {class: 'btn ghost', type: 'button', onclick: showHome}, '← 回地圖'), nextButton));
@@ -1870,9 +2260,9 @@ function start(restored) {
   state.done = {...(saved.done || {}), ...(restored.done || {})};
   state.speed = [1, 0.75, 0.5].includes(restored.speed) ? restored.speed : [1, 0.75, 0.5].includes(saved.speed) ? saved.speed : 0.75;
   mountHero();
+  mountStations();
   useRecording(song);
   byId('brand').addEventListener('click', showHome);
-  document.querySelectorAll('[data-level]').forEach(button => button.addEventListener('click', () => openLevel(Number(button.dataset.level))));
   byId('resetProgress').addEventListener('click', () => { state.done = {}; save(); refreshProgress(); showToast('完成紀錄已經清除。'); });
   if (Number.isInteger(restored.view) && LEVELS[restored.view]) openLevel(restored.view);
   else refreshProgress();
