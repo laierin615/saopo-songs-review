@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sa'opo 採譜闖關</title>
+<meta name="claude:search" content="給國小古謠隊學生玩的採譜教學闖關遊戲，素材是膽曼部落 Sa'opo 生活歌謠的三首歌：〈Tasoki 背帶〉、〈遠洋捕魚會唱的歌〉、〈漂亮手勢〉。玩家先學簡譜和五線譜的基礎，再聽真實田調錄音，分辨領唱與答唱、記歌詞、找主音，把音高和拍子寫成譜，最後逐小節檢查並蓋章定稿。畫面像一本攤開的方格筆記本，有音高曲線、琴鍵、簡譜和五線譜。也可以叫做簡譜聽寫遊戲、五線譜入門、民族音樂記譜練習">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{
+  /* 版面想法：深海色桌面上攤開一本方格田調筆記本；墨色手寫簡譜，紅筆是唯一的強調色，螢光筆標出「正在聽」 */
+  --sea:#0e3b43; --paper:#f1f4ee; --grid:#d7e0d8; --ink:#1c2731; --red:#c22d24; --mark:#ffd447; --ok:#1f7a55; --muted:#55666b;
+  --display:"LXGW WenKai TC","BiauKai","DFKai-SB","Kaiti TC",serif;
+  --body:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--sea)}
+body{margin:0;background:var(--sea);color:var(--ink);font:17px/1.7 var(--body);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.book{max-width:900px;margin:20px auto;position:relative;padding:0 26px 40px 58px;min-height:80vh;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;border-radius:8px 20px 20px 8px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.book::before{content:"";position:absolute;left:0;top:0;bottom:0;width:40px;border-right:2px solid var(--grid);border-radius:8px 0 0 8px;background:radial-gradient(circle,var(--sea) 0 7px,transparent 8px) center 14px/40px 52px repeat-y}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.eyebrow{font:700 14px/1.5 var(--body);letter-spacing:.1em;color:var(--red);margin:0 0 6px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:8px 18px;background:#fff;border:2px solid var(--ink);border-radius:999px;box-shadow:2px 3px 0 var(--ink);font-weight:700}
+.btn:active{transform:translate(2px,3px);box-shadow:none}
+.btn.play{background:var(--mark)}
+.btn.play.on{background:var(--ink);color:#fff}
+.btn.primary{background:var(--red);color:#fff}
+.btn.ghost{box-shadow:none;background:transparent}
+.btn:disabled{opacity:.45}
+@media (max-width:600px){
+  body{font-size:16px}
+  .book{margin:0;border-radius:0;box-shadow:none;padding:0 16px 32px 36px}
+  .book::before{width:22px;border-radius:0;background-size:22px 52px}
+}
+</style>
+</head>
+<body>
+<div class="book">
+
+<style>
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 10px;background:var(--paper);border-bottom:2px solid var(--ink)}
+.brand{background:none;border:0;padding:0;font:700 21px/1.2 var(--display)}
+.dots{display:flex;gap:5px;align-items:center}
+.dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink)}
+.dots i.done{background:var(--red);border-color:var(--red)}
+.dots i.now{background:var(--mark)}
+.count{font-size:14px;color:var(--muted);margin-left:6px;white-space:nowrap}
+</style>
+<div class="top">
+  <button class="brand" id="brand" type="button" aria-label="回到地圖">Sa'opo 採譜闖關</button>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+</div>
+
+<main id="home">
+<style>
+.hero{padding:26px 0 10px;display:grid;gap:14px}
+.hero h1{font:700 clamp(30px,5.4vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
+.lede{max-width:35em;margin:0}
+.curvewrap{overflow-x:auto;background:#fff;border:2px solid var(--ink);border-radius:12px;box-shadow:4px 5px 0 var(--ink)}
+.curve{display:block;width:100%;min-width:680px;height:auto}
+.curve .deg{stroke:var(--grid);stroke-width:1.5}
+.curve .degname{font:700 19px var(--display);fill:var(--muted)}
+.curve .degdot{fill:var(--muted)}
+.curve .barline{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 5}
+.curve .barname{font:700 13px var(--body);fill:var(--muted)}
+.curve .pitch{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.curve .dot{fill:var(--ink)}
+.curve .tick{stroke:var(--red);stroke-width:1.5}
+.curve .digit{font:700 23px var(--display);fill:var(--ink)}
+.curve .lyric{font:15px var(--body);fill:var(--muted)}
+.curve .playhead{stroke:var(--red);stroke-width:3}
+.cap{font-size:15px;color:var(--muted);max-width:30em}
+</style>
+<section class="hero">
+  <p class="eyebrow">膽曼部落 Sa'opo 生活歌謠　35 Tasoki 背帶</p>
+  <h1>把長輩唱的歌，寫成看得見的譜</h1>
+  <p class="lede">〈Tasoki〉原本沒有譜，是膽曼部落的長輩用唱的傳下來的。老師和古謠隊把歌錄回來，再一個音一個音聽寫成簡譜，這件事叫做「採譜」。先跟著〈Tasoki〉走完四站，再自己採兩首新歌，你也會採譜。</p>
+  <div class="curvewrap" id="heroCurve"></div>
+  <div class="row">
+    <span id="heroPlay"></span>
+    <span class="cap">這條線是錄音裡真正的音高，越上面聲音越高。線下面的數字，是老師聽寫出來的簡譜。記得打開聲音或戴上耳機。</span>
+  </div>
+</section>
+
+<style>
+.station{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;padding:20px 0;border-top:2px dashed var(--muted)}
+.seal{grid-row:span 2;width:58px;height:58px;display:grid;place-items:center;border:3px solid var(--red);border-radius:12px;color:var(--red);font:700 30px/1 var(--display);transform:rotate(-4deg)}
+.station h2{font:700 24px/1.3 var(--display);margin:0}
+.station p{margin:0;color:var(--muted)}
+.levels{grid-column:2;display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.lv{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 16px 6px 7px;background:#fff;border:2px solid var(--ink);border-radius:999px;box-shadow:2px 3px 0 var(--ink);font-weight:700}
+.lv b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-size:15px}
+.lv.done b{background:var(--red)}
+.lv.done::after{content:"✓";color:var(--red)}
+.allclear{margin:0 0 18px;padding:12px 16px;background:#fff3b8;border-left:6px solid var(--red);border-radius:4px 12px 12px 4px;font-weight:700}
+.credit{border-top:2px solid var(--ink);padding-top:14px;font-size:14px;color:var(--muted);display:grid;gap:8px;max-width:44em}
+.credit p{margin:0}
+.linkbtn{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;font-size:14px;justify-self:start}
+@media (max-width:600px){.seal{width:46px;height:46px;font-size:24px}.levels{grid-column:1/-1}}
+</style>
+<p class="allclear" id="allClear" hidden>二十二關全部完成！三首歌你都採過了，老師採譜的每一步你也都走過了。</p>
+<section class="station">
+  <div class="seal">一</div>
+  <h2>到部落採歌</h2>
+  <p>先學會怎麼問、怎麼聽、怎麼記。</p>
+  <div class="levels">
+    <button class="lv" type="button" data-level="0"><b>1</b>先問，再錄</button>
+    <button class="lv" type="button" data-level="1"><b>2</b>誰在唱？</button>
+    <button class="lv" type="button" data-level="2"><b>3</b>記歌詞</button>
+  </div>
+</section>
+<section class="station">
+  <div class="seal">二</div>
+  <h2>讀譜教室</h2>
+  <p>認識兩種譜：簡譜用數字，五線譜用五條線。</p>
+  <div class="levels">
+    <button class="lv" type="button" data-level="3"><b>4</b>簡譜教室</button>
+    <button class="lv" type="button" data-level="4"><b>5</b>五線譜教室</button>
+    <button class="lv" type="button" data-level="5"><b>6</b>兩種譜對對看</button>
+  </div>
+</section>
+<section class="station">
+  <div class="seal">三</div>
+  <h2>回學校聽寫</h2>
+  <p>把聲音變成譜：音有多高、唱多長。</p>
+  <div class="levels">
+    <button class="lv" type="button" data-level="6"><b>7</b>找主音</button>
+    <button class="lv" type="button" data-level="7"><b>8</b>音高偵探</button>
+    <button class="lv" type="button" data-level="8"><b>9</b>拍子偵探</button>
+    <button class="lv" type="button" data-level="9"><b>10</b>一個字，好多音</button>
+  </div>
+</section>
+<section class="station">
+  <div class="seal">四</div>
+  <h2>聽校與定稿</h2>
+  <p>一小節一小節檢查，全部對了才蓋章。</p>
+  <div class="levels">
+    <button class="lv" type="button" data-level="10"><b>11</b>高還是低？</button>
+    <button class="lv" type="button" data-level="11"><b>12</b>小節檢查員</button>
+    <button class="lv" type="button" data-level="12"><b>13</b>蓋章定稿</button>
+  </div>
+</section>
+<section class="station">
+  <div class="seal">五</div>
+  <h2>再採一首：遠洋捕魚</h2>
+  <p>第 6 首〈32 遠洋捕魚會唱的歌〉：分成 A、B 兩段，最後停在低音 6。</p>
+  <div class="levels">
+    <button class="lv" type="button" data-level="13"><b>14</b>兩段與歌詞</button>
+    <button class="lv" type="button" data-level="14"><b>15</b>最後停在哪？</button>
+    <button class="lv" type="button" data-level="15"><b>16</b>音高偵探</button>
+    <button class="lv" type="button" data-level="16"><b>17</b>拍子偵探</button>
+    <button class="lv" type="button" data-level="17"><b>18</b>蓋章定稿</button>
+  </div>
+</section>
+<section class="station">
+  <div class="seal">六</div>
+  <h2>再採一首：漂亮手勢</h2>
+  <p>第 7 首〈7 漂亮手勢〉：唱到一半速度變快，最後回到開頭再唱一遍。</p>
+  <div class="levels">
+    <button class="lv" type="button" data-level="18"><b>19</b>速度變快了</button>
+    <button class="lv" type="button" data-level="19"><b>20</b>音高偵探</button>
+    <button class="lv" type="button" data-level="20"><b>21</b>拍子偵探</button>
+    <button class="lv" type="button" data-level="21"><b>22</b>蓋章定稿</button>
+  </div>
+</section>
+<footer class="credit">
+  <p>歌謠來源：臺東縣長濱鄉膽曼部落 Sa'opo 生活歌謠（第 5、6、7 首），115 年 5 月 16 日、6 月 14 日由寧埔國小古謠隊師生採錄。錄音與歌詞屬於部落共有，分享給別人之前，請先取得族人同意。製譜：賴奕芸。</p>
+  <a class="linkbtn" id="siteLink" href="../">回採譜聽校網站（九首歌的譜、MIDI、錄音）</a>
+  <button class="linkbtn" id="resetProgress" type="button">清除完成紀錄，重新開始</button>
+</footer>
+</main>
+
+<style>
+.lvhead{padding:22px 0 4px}
+.lvhead h2{font:700 clamp(26px,4.4vw,36px)/1.25 var(--display);margin:0 0 6px}
+.mission{max-width:36em;margin:0;font-size:18px}
+.lvbody{display:grid;gap:16px;padding:14px 0}
+.lvbody>*{min-width:0}
+.lvnav{justify-content:space-between;padding-top:6px}
+.panel{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:16px 18px;display:grid;gap:12px;justify-items:start}
+.panel h3{font:700 19px/1.4 var(--display);margin:0}
+.panel p{margin:0;max-width:36em}
+.panel>*{min-width:0;max-width:100%}
+.fb{margin:0;min-height:1.7em;font-weight:700}
+.fb.ok{color:var(--ok)}
+.fb.bad{color:var(--red)}
+.tnote{max-width:38em;margin:4px 0 12px;padding:12px 16px;background:#fff3b8;border-left:6px solid var(--red);border-radius:4px 12px 12px 4px;box-shadow:3px 4px 0 rgba(28,39,49,.22)}
+.tnote::before{content:"老師的筆記";display:block;font:700 15px/1.5 var(--display);color:var(--red)}
+.speed{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff}
+.speed button{border:0;background:none;padding:8px 14px;min-height:42px;font-weight:700}
+.speed button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.quiz{display:grid;gap:10px;justify-items:start}
+.quiz .q{font-weight:700;font-size:18px}
+.opts{display:grid;gap:8px;justify-items:start}
+.opt{text-align:left;min-height:46px;padding:8px 16px;background:#fff;border:2px solid var(--ink);border-radius:12px}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opt:disabled:not(.ok){opacity:.5}
+.lyricsheet{font:700 20px/1.9 var(--display)}
+.lyricsheet b,.bar .mark{display:inline-block;margin-right:8px;padding:0 5px;border:2px solid var(--red);border-radius:5px;color:var(--red);font:700 15px/1.5 var(--display)}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;width:100%}
+.slot{min-height:54px;border:2px dashed var(--muted);border-radius:12px;background:#fff;font:700 19px var(--display);display:grid;place-items:center;padding:6px}
+.slot.filled{border-style:solid;border-color:var(--ink)}
+.slot.bad{border-color:var(--red);color:var(--red)}
+.slot.ok{border-color:var(--ok);color:var(--ok)}
+.chip{font:700 19px var(--display)}
+.piano{position:relative;display:flex;width:100%;max-width:440px;height:150px;user-select:none;-webkit-user-select:none}
+.piano .w{flex:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;margin-right:-2px;background:#fff;border:2px solid var(--ink);border-radius:0 0 8px 8px;font-weight:700}
+.piano .k{position:absolute;top:0;width:13%;height:60%;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;background:var(--ink);color:#fff;border:0;border-radius:0 0 6px 6px;font-size:13px;font-weight:700}
+.piano .w.sel{background:var(--mark)}
+.piano .k.sel{background:var(--red)}
+/* 簡譜 */
+.jp{--jp:24px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 0;font-family:var(--display)}
+.jp.big{--jp:36px;max-width:100%;overflow-x:auto;padding-top:14px}
+.bar{position:relative;display:inline-flex;align-items:flex-end;padding:0 8px;border-right:2px solid var(--ink)}
+.jp.score{--jp:26px}
+.jp.score .bar{padding-top:0}
+.bar .mark{position:absolute;top:0;left:8px;margin:0}
+.bar.now{background:var(--mark)}
+.bar.repeat{border-right:6px double var(--ink);padding-right:18px}
+.bar.final{border-right:6px double var(--ink)}
+.bar.repeat::after{content:":";position:absolute;right:5px;bottom:calc(var(--jp)*1.55);font:700 var(--jp)/1 var(--body)}
+.brk{flex-basis:100%;height:0}
+.n{position:relative;display:inline-grid;grid-template-rows:.45em 1.15em .3em .45em 1.05em;justify-items:center;min-width:1.3em;padding:0 .1em;font-size:var(--jp);line-height:1}
+.n .hi,.n .lo{font-size:.42em;line-height:1}
+.n .dg{position:relative;align-self:center;font-weight:700;font-variant-numeric:tabular-nums}
+.n .aug{position:absolute;left:100%;top:0;font-style:normal}
+.n .gl{position:absolute;left:92%;top:-.55em;font:700 .5em/1 var(--body);font-style:normal;color:var(--red)}
+.n .ul{width:100%}
+.n .ul.u1{border-top:.07em solid currentColor}
+.n .ul.u2{border-top:.07em solid currentColor;box-shadow:0 .12em 0 currentColor}
+.n .ly{font:.5em/1.9 var(--body);color:var(--muted);white-space:nowrap}
+.n.now .dg{background:var(--mark);border-radius:6px;box-shadow:0 0 0 4px var(--mark)}
+.n.tied::before{content:"⌒";position:absolute;left:-.8em;top:-.15em;font-size:.8em}
+.cell{margin:0 1px;padding:6px 6px 4px;background:none;border:2px dashed transparent;border-radius:10px;color:inherit}
+.cell:not(:disabled){border-color:var(--grid)}
+.cell.sel{background:var(--mark);border:2px solid var(--ink)}
+.cell.ok .dg{color:var(--ok)}
+.cell.bad .dg{color:var(--red)}
+.cell.bad{animation:shake .3s}
+.cell .hint{position:absolute;top:-12px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font:700 15px/24px var(--body);text-align:center}
+.durtag{margin-top:4px;padding:0 9px;border-radius:999px;background:var(--ink);color:#fff;font:700 13px/1.7 var(--body);white-space:nowrap}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.stairs{display:flex;align-items:flex-end;gap:6px}
+.stairs button{width:46px;height:calc(46px + var(--step)*9px);display:flex;justify-content:center;padding-top:8px;background:#fff;border:2px solid var(--ink);border-radius:8px 8px 0 0;font:700 24px/1 var(--display)}
+.stairs button:active{background:var(--mark)}
+.meter{display:flex;flex-wrap:wrap;gap:8px}
+.meter .beat{display:flex;gap:2px}
+.meter i{width:26px;height:18px;background:#fff;border:2px solid var(--ink);border-radius:4px}
+.meter i.a{background:var(--mark)}
+.meter i.b{background:#7fc4cf}
+.meter i.over{background:var(--red)}
+.total{font-weight:700}
+.total.ok{color:var(--ok)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 26px}
+.legend>span{display:inline-grid;justify-items:center;font-size:15px;font-weight:700}
+.legend .jp{--jp:30px;flex-wrap:nowrap}
+.legend .ly{display:none}
+.pick{padding:10px 6px 6px;background:#fff;border:2px solid var(--ink);border-radius:12px;box-shadow:2px 3px 0 var(--ink)}
+.pick .bar{border-right:0}
+.pick.ok{border-color:var(--ok);box-shadow:2px 3px 0 var(--ok)}
+.pick.found{border-color:var(--red);box-shadow:2px 3px 0 var(--red)}
+.choice{display:grid;gap:8px;justify-items:start;padding:12px;border:2px solid var(--ink);border-radius:12px;background:#fff}
+.choice.ok{border-color:var(--ok)}
+.choice.bad{border-color:var(--red)}
+.scorewrap{position:relative;width:100%;max-width:100%;overflow-x:auto}
+.scorehead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;width:100%}
+.scorehead h3{font:700 26px/1.3 var(--display)}
+.scorehead span{font-size:15px;color:var(--muted)}
+.stamp{position:absolute;right:6%;top:26%;transform:rotate(-12deg);padding:.05em .3em;border:6px double var(--red);border-radius:12px;color:var(--red);font:700 clamp(44px,9vw,76px)/1.2 var(--display);opacity:.86;mix-blend-mode:multiply;pointer-events:none;animation:stamp .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{from{transform:rotate(-12deg) scale(2.6);opacity:0}}
+.checks{display:grid;gap:6px}
+.checks label{display:flex;gap:10px;align-items:center;min-height:40px}
+.checks input{width:24px;height:24px;accent-color:var(--red)}
+.steps{margin:0;padding-left:1.4em}
+/* 五線譜與讀譜教室 */
+.staff{display:block;max-width:100%;line-height:0}
+.staff svg{display:block}
+.staffscroll{max-width:100%;overflow-x:auto}
+.hit{fill:transparent;stroke:var(--grid);stroke-width:1.5;cursor:pointer}
+.hit.on{fill:rgba(255,212,71,.5)}
+.stafflabel{font:700 20px var(--display);fill:var(--ink)}
+.staffname{font:14px var(--body);fill:var(--muted)}
+.tapcard{display:inline-grid;justify-items:center;gap:2px;min-width:76px;padding:8px 10px 6px;background:#fff;border:2px solid var(--ink);border-radius:12px;box-shadow:2px 3px 0 var(--ink)}
+.tapcard:active{background:var(--mark)}
+.tapcard .jp,.opt .jp{flex-wrap:nowrap;padding-top:0;overflow:visible;pointer-events:none}
+.tapcard .ly,.opt .ly{display:none}
+.tapcard .n,.opt .n{grid-template-rows:.45em 1.15em .3em .45em}
+.opts.pics{display:flex;flex-wrap:wrap;gap:10px}
+.opts.pics .opt{min-width:72px;display:grid;place-items:center}
+.capline{font:700 14px/1.5 var(--body)}
+.stairs button{flex-direction:column;align-items:center;justify-content:flex-start}
+.stairs small{font:700 11px/1.6 var(--body);color:var(--muted)}
+.duo{display:inline-flex;flex-direction:column;align-items:stretch}
+.duolabel{height:28px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.duo .mark{display:inline-block;padding:0 5px;border:2px solid var(--red);border-radius:5px;color:var(--red);font:700 15px/1.5 var(--display)}
+@media (max-width:600px){
+  .panel{padding:14px 12px}
+  .jp.big{--jp:28px}
+  .jp.score{--jp:22px}
+  .cell{margin:0;padding:5px 3px 4px}
+  .durtag{padding:0 6px;font-size:12px}
+  .stairs button{width:38px}
+  .brand{font-size:18px;white-space:nowrap}
+  .dots i{display:none}
+}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;max-width:min(92vw,30em);padding:10px 16px;background:var(--ink);color:#fff;border-radius:12px}
+</style>
+<main id="stage" hidden></main>
+<p class="toast" id="toast" role="alert" hidden></p>
+<noscript><p>這個遊戲需要開啟 JavaScript 才能玩。</p></noscript>
+</div>
+
+<script src="vexflow.js"></script>
+<script>
+(() => {
+'use strict';
+
+/* ================= 資料：三首歌的女聲主旋律定稿（C 調記譜） ================= */
+const AUDIO_ROOT = '../';                                 // 錄音放在採譜網站各首的資料夾
+const SLOW_RATIO = 0.75;                                  // 音檔是 0.75 倍慢速：真實秒 = 音檔秒 × 0.75
+const SEMITONE = {1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11};
+const BEAT_CHOICES = [0.5, 1, 1.5, 2];
+const BEAT_NAME = {0.25: '四分之一拍', 0.5: '半拍', 0.75: '四分之三拍', 1: '1 拍', 1.5: '1 拍半', 2: '2 拍', 3: '3 拍', 4: '4 拍'};
+const STATIONS = ['到部落採歌', '讀譜教室', '回學校聽寫', '聽校與定稿', '再採一首：遠洋捕魚', '再採一首：漂亮手勢'];
+const STORE_KEY = 'tasoki-saipu-v1';
+
+/** 建立一個音：degree 0 是休止符；octave 1 高八度、-1 低八度；glide 表示滑到下一個音。 */
+const note = (degree, octave, beats, lyric = '', glide = false) => ({degree, octave, beats, lyric, glide});
+
+const SCORE = [
+  [note(6, -1, 0.5, 'a'), note(5, -1, 0.5), note(1, 0, 1, 'la'), note(1, 0, 1.5, 'ay'), note(1, 0, 0.5, 'to')],
+  [note(2, 0, 0.5, 'ta', true), note(3, 0, 0.5, 'so'), note(5, 0, 1, 'ki', true), note(3, 0, 1), note(2, 0, 0.5), note(3, 0, 0.5)],
+  [note(1, 0, 1.5, 'hay'), note(1, 0, 0.5, 'ya'), note(2, 0, 0.5, 'ko'), note(3, 0, 0.5), note(5, 0, 1, 'ti')],
+  [note(5, 0, 0.5, 'reng', true), note(3, 0, 1.5, 'i'), note(2, 0, 0.5, 'so'), note(3, 0, 0.5), note(1, 0, 1, 'ka')],
+  [note(1, 0, 4, 'ka')],
+  [note(0, 0, 1), note(5, 0, 0.5, 'i'), note(5, 0, 0.5, 'yo'), note(6, 0, 1, 'in'), note(1, 1, 1, 'hoy')],
+  [note(1, 1, 0.5, 'yan'), note(3, 1, 0.5, 'na'), note(2, 1, 0.5, 'i'), note(1, 1, 0.5, 'yo', true), note(6, 0, 1, 'in'), note(5, 0, 1, 'hoy', true)],
+  [note(3, 0, 1, 'yan'), note(2, 0, 0.5, 'i'), note(1, 0, 0.5, 'yo'), note(2, 0, 1, 'in', true), note(3, 0, 1, 'hoy')],
+  [note(5, 0, 1, 'yan', true), note(3, 0, 0.5, 'i'), note(3, 0, 0.5, 'yo'), note(2, 0, 1, 'in'), note(1, 0, 1, 'hoy')],
+  [note(1, 0, 4, 'yan')],
+  [{...note(1, 0, 2), tied: true}, note(0, 0, 1), note(0, 0, 1)],
+];
+
+// 第一遍演唱在錄音裡的位置（真實秒），由音高分析對齊定稿得到
+const BAR_START = [0.40, 2.58, 5.00, 7.20, 9.58, 12.25, 14.55, 17.20, 19.10, 21.75, 23.95];
+const LEAD_END = 11.55;
+const PASS_END = 24.75;
+const LEAD_ONSETS = [0.47, 0.71, 0.98, 1.45, 2.10, 2.60, 2.92, 3.22, 4.02, 4.40, 4.63, 5.04, 5.85, 6.28, 6.52, 6.84, 7.22, 7.78, 8.67, 8.98, 9.33, 9.61];
+const FISH_SCORE = [
+  [note(6, -1, 1, 'i'), note(6, -1, 1, 'yo'), note(6, -1, 1, 'i'), note(6, -1, 1, 'yan')],
+  [note(3, 0, 1.5, 'in', true), note(6, 0, 0.5, 'hoy'), note(6, 0, 1.5, 'yan'), note(1, 1, 0.5, 'hay')],
+  [note(2, 1, 0.5, 'yo'), note(1, 1, 0.5, 'in'), note(6, 0, 1, 'hoy'), note(3, 0, 0.25, 'ya'), note(5, 0, 0.25), note(3, 0, 0.5), note(2, 0, 0.5, 'na'), note(1, 0, 0.5, 'i')],
+  [note(2, 0, 0.5, 'yo'), note(1, 0, 1, 'in'), note(6, -1, 0.5, 'hoy'), note(6, -1, 2, 'yan')],
+  [{...note(6, -1, 2), tied: true}, {...note(6, -1, 0.5), tied: true}, note(0, 0, 0.5), note(0, 0, 1)],
+  [note(6, -1, 0.5, 'i'), note(6, 0, 0.5, 'ya'), note(6, 0, 0.5, 'o'), note(6, 0, 0.5, 'ho'), note(1, 1, 0.5, 'ay'), note(6, 0, 0.5), note(5, 0, 0.5, 'yan'), note(6, 0, 0.5, 'na')],
+  [note(3, 0, 0.5, 'i'), note(2, 0, 0.5, 'yo'), note(1, 0, 1, 'in'), note(6, -1, 1, 'hoy'), note(1, 0, 1, 'yan')],
+  [note(3, 0, 1, 'hoy'), note(2, 0, 0.5, 'yay'), note(1, 0, 0.5), note(2, 0, 0.5, 'hi'), note(1, 0, 0.5, 'yo'), note(6, -1, 1, 'in')],
+  [note(6, -1, 1, 'hay'), note(6, -1, 3, 'yan')],
+  [{...note(6, -1, 2), tied: true}, note(0, 0, 1), note(0, 0, 1)],
+];
+const HAND_SCORE = [
+  [note(5, 0, 0.75, 'Ho'), note(5, 0, 0.25, 'i'), note(5, 0, 0.75, 'na'), note(6, 0, 0.25, 'lu'), note(1, 1, 1.5, 'wan', true), note(6, 0, 0.25, 'na'), note(1, 1, 0.25)],
+  [note(2, 1, 0.5, 'i', true), note(3, 1, 0.5, 'ya'), note(1, 1, 0.5, 'nay'), note(6, 0, 0.5, 'ya'), note(5, 0, 0.75, 'o'), note(3, 0, 0.25), note(5, 0, 1, 'hay')],
+  [note(5, 0, 3, 'yan'), note(0, 0, 1)],
+  [note(1, 1, 1, 'i'), note(1, 1, 0.5, 'nay'), note(1, 1, 0.5, 'yo', true), note(2, 1, 1, 'in'), note(6, 0, 1, 'hoy', true)],
+  [note(1, 1, 4, 'yan')],
+  [note(1, 1, 1, 'i'), note(1, 1, 0.5, 'nay'), note(1, 1, 0.5, 'yo', true), note(2, 1, 1, 'in'), note(6, 0, 1, 'hoy', true)],
+  [note(1, 1, 2, 'yen'), note(5, 0, 0.5, 'yo'), note(6, 0, 1), note(5, 0, 0.5)],
+  [note(3, 0, 1, 'i'), note(5, 0, 2, 'yan'), note(6, 0, 1, 'hi')],
+  [note(1, 1, 2, 'yan'), note(5, 0, 0.5, 'yo'), note(6, 0, 1), note(5, 0, 0.5)],
+  [note(3, 0, 0.5, 'i'), note(2, 0, 0.5), note(1, 0, 2, 'yan'), note(3, 0, 1, 'hay')],
+  [note(5, 0, 2, 'yan'), note(6, 0, 1, 'ho'), note(3, 0, 0.5, 'i'), note(3, 0, 0.5, 'yo')],
+  [note(2, 0, 1, 'i'), note(1, 0, 2, 'yen'), note(3, 0, 1, 'hi')],
+  [note(5, 0, 2, 'yan'), note(6, 0, 1, 'ho'), note(3, 0, 0.5, 'i'), note(3, 0, 0.5, 'yo')],
+  [note(2, 0, 1, 'i'), note(1, 0, 2, 'yen'), note(1, 0, 1, 'hi')],
+  [note(1, 0, 4, 'yan')],
+];
+
+/**
+ * 三首歌。tonicHz 是錄音裡 1（Do）的實際音高；follow 是第一遍演唱時每小節開始的真實秒（[秒, 小節索引]），
+ * 由音高分析把定稿譜對齊錄音得到，用來在看譜時標出正在唱的小節。
+ */
+const SONGS = {
+  tasoki: {key: 'tasoki', title: '35 Tasoki 背帶', audio: '第5首/第5首_0.75倍慢速.mp3', tempo: 109,
+    tonicHz: 440 * 2 ** ((59 - 69 - 0.33) / 12), score: SCORE},
+  fish: {key: 'fish', title: '32 遠洋捕魚會唱的歌', audio: '第6首/第6首_0.75倍慢速.mp3', tempo: 107,
+    tonicHz: 440 * 2 ** ((65 - 69 - 0.33) / 12), score: FISH_SCORE},
+  hand: {key: 'hand', title: '7 漂亮手勢', audio: '第7首/第7首_0.75倍慢速.mp3', tempo: 76,
+    tonicHz: 440 * 2 ** ((65 - 69 + 0.37) / 12), score: HAND_SCORE},
+};
+// 〈漂亮手勢〉第 4 小節起改成每分鐘 130 拍
+HAND_SCORE.forEach((bar, barIndex) => bar.forEach(item => { item.bpm = barIndex >= 3 ? 130 : 76; }));
+let song = SONGS.tasoki;
+
+// 領唱的音高曲線：[真實秒, 比主音高幾個半音]
+const RAW_CURVE = [[0.49,-4.2],[0.52,-4.1],[0.54,-3.8],[0.56,-3.8],[0.58,-3.9],[0.74,-5.6],[0.76,-5.5],[0.79,-5.5],[0.81,-5.5],[0.83,-5.6],[0.85,-5.6],[0.99,-0.5],[1.01,-0.4],[1.03,-0.3],[1.06,-0.2],[1.08,-0.0],[1.1,0.1],[1.12,0.2],[1.15,0.2],[1.17,0.2],[1.19,0.2],[1.21,0.2],[1.24,0.3],[1.26,0.4],[1.28,0.4],[1.3,0.5],[1.33,0.4],[1.35,0.3],[1.37,0.4],[1.39,0.5],[1.42,0.5],[1.44,0.5],[1.51,0.2],[1.53,0.2],[1.55,0.2],[1.57,0.3],[1.6,0.3],[1.62,0.4],[1.64,0.5],[1.66,0.5],[1.69,0.3],[1.71,0.1],[1.73,-0.0],[1.75,-0.1],[1.78,-0.1],[2.11,0.1],[2.14,0.1],[2.16,0.1],[2.18,0.1],[2.2,0.0],[2.23,0.0],[2.25,-0.0],[2.27,0.0],[2.29,0.0],[2.32,0.1],[2.34,-0.0],[2.36,-0.1],[2.38,-0.1],[2.41,0.1],[2.43,0.2],[2.45,0.3],[2.47,0.4],[2.5,0.5],[2.52,0.4],[2.54,0.4],[2.56,0.4],[2.59,0.5],[2.61,1.8],[2.63,1.8],[2.65,1.6],[2.68,1.4],[2.7,1.4],[2.72,1.5],[2.74,1.6],[2.77,1.7],[2.79,1.8],[2.81,1.9],[2.83,2.0],[2.86,2.0],[2.88,2.4],[2.9,2.7],[2.92,3.6],[2.95,4.0],[2.97,4.1],[2.99,4.0],[3.01,4.0],[3.04,4.0],[3.06,4.0],[3.08,4.0],[3.15,3.9],[3.17,4.0],[3.24,7.2],[3.28,7.6],[3.31,7.7],[3.33,7.7],[3.35,7.6],[3.37,7.3],[3.4,7.1],[3.42,7.0],[3.44,7.1],[3.46,7.5],[3.49,7.9],[3.51,7.9],[3.53,7.6],[3.55,7.3],[3.58,6.9],[3.6,6.7],[3.67,7.3],[3.69,7.2],[3.8,7.1],[3.82,6.7],[3.85,6.4],[3.87,6.2],[3.89,6.2],[4.07,4.7],[4.09,4.5],[4.16,4.1],[4.18,4.0],[4.21,3.9],[4.23,3.9],[4.25,3.9],[4.27,3.9],[4.3,3.9],[4.32,3.9],[4.34,3.8],[4.36,3.7],[4.43,2.6],[4.45,2.5],[4.48,2.5],[4.5,3.7],[4.52,2.3],[4.54,2.3],[4.57,2.3],[4.59,2.3],[4.66,3.9],[4.68,4.1],[4.7,4.2],[4.72,4.1],[4.75,4.1],[4.77,4.1],[4.79,4.3],[4.81,4.4],[4.84,4.4],[4.86,4.4],[4.88,4.4],[4.9,4.4],[4.93,4.4],[5.08,-0.7],[5.11,-0.5],[5.13,-0.5],[5.15,-0.5],[5.17,-0.4],[5.2,-0.2],[5.22,0.2],[5.24,0.6],[5.26,0.6],[5.31,0.5],[5.69,0.6],[5.71,0.2],[5.74,-0.0],[5.76,-0.0],[5.87,0.2],[5.89,0.2],[5.94,-0.5],[5.96,-0.4],[5.98,-0.3],[6.01,-0.2],[6.03,0.0],[6.05,0.1],[6.07,0.0],[6.1,-0.1],[6.12,-0.1],[6.14,-0.1],[6.16,-0.0],[6.19,-0.1],[6.21,0.5],[6.23,0.8],[6.25,1.0],[6.32,1.8],[6.34,1.9],[6.37,2.1],[6.39,2.3],[6.41,2.3],[6.43,2.3],[6.46,2.3],[6.48,2.4],[6.5,2.7],[6.52,3.4],[6.55,3.5],[6.61,3.7],[6.68,3.8],[6.7,3.8],[6.73,3.8],[6.91,7.3],[6.93,7.5],[6.95,7.6],[7.0,7.1],[7.02,7.1],[7.27,7.0],[7.29,7.0],[7.36,6.8],[7.38,6.7],[7.4,6.7],[7.42,6.7],[7.45,6.7],[7.51,6.6],[7.54,6.6],[7.56,6.6],[7.58,6.6],[7.6,6.5],[7.63,6.3],[7.65,6.3],[7.81,4.4],[7.83,4.3],[8.03,3.6],[8.05,3.6],[8.08,3.7],[8.1,3.7],[8.12,3.7],[8.14,3.8],[8.17,3.9],[8.19,3.9],[8.21,3.9],[8.23,3.9],[8.26,3.8],[8.28,3.8],[8.3,3.8],[8.32,3.8],[8.35,3.8],[8.37,3.9],[8.41,3.9],[8.44,3.8],[8.46,3.9],[8.48,3.9],[8.5,3.9],[8.53,4.0],[8.55,4.0],[8.57,4.0],[8.59,4.0],[8.62,3.9],[8.64,3.8],[8.71,2.2],[8.73,2.1],[8.75,2.0],[8.77,2.0],[8.8,2.1],[8.82,2.0],[8.84,1.9],[8.86,1.9],[8.89,1.9],[8.91,2.0],[8.93,2.0],[8.95,2.1],[8.98,2.1],[9.0,2.6],[9.02,2.9],[9.04,3.6],[9.07,3.7],[9.09,3.6],[9.11,3.6],[9.13,3.6],[9.36,-0.0],[9.38,0.0],[9.4,0.0],[9.43,0.1],[9.45,0.0],[9.47,-0.0],[9.49,-0.1],[9.52,-0.1],[9.54,-0.2],[9.63,-0.4],[9.65,-0.2],[9.67,0.1],[9.7,0.2],[9.72,0.2],[9.74,0.1],[9.76,0.0],[9.79,0.1],[9.81,0.1],[9.83,0.2],[9.85,0.1],[9.88,0.0],[9.9,-0.2],[9.92,-0.2],[9.94,-0.1],[9.97,-0.0],[9.99,0.1],[10.01,0.1],[10.03,0.0],[10.06,-0.0],[10.08,-0.1],[10.1,-0.1],[10.12,-0.2],[10.15,-0.2],[10.17,-0.1],[10.19,0.0],[10.21,0.2],[10.24,0.2],[10.26,0.1],[10.28,0.1],[10.3,-0.0],[10.33,-0.1],[10.35,-0.0],[10.37,0.0],[10.39,0.1],[10.42,0.3],[10.44,0.3],[10.46,0.2],[10.48,0.2],[10.51,0.1],[10.53,0.1],[10.55,0.1],[10.62,0.1],[10.64,0.2],[10.66,0.2],[10.69,0.2],[10.71,-0.2],[10.78,0.0],[10.87,0.4],[10.89,0.4],[11.0,0.1],[11.11,0.1],[11.14,0.0],[11.16,0.0],[11.18,0.0],[11.2,-0.0],[11.23,-0.0],[11.25,-0.0],[11.27,-0.1],[11.29,-0.1],[11.32,-0.1],[11.34,-0.1],[11.36,-0.2],[11.38,-0.3],[11.41,-0.2],[11.43,-0.1],[11.45,-0.1],[11.47,-0.1],[11.5,-0.1]];
+
+// 相鄰三點取中位數，濾掉偵測音高時偶爾跳出的單點雜訊
+const CURVE = RAW_CURVE.map(([time, semis], index, all) => {
+  const previous = all[index - 1];
+  const next = all[index + 1];
+  if (!previous || !next || time - previous[0] > 0.07 || next[0] - time > 0.07) return [time, semis];
+  return [time, [previous[1], semis, next[1]].sort((low, high) => low - high)[1]];
+});
+
+const state = {done: {}, speed: 0.75, view: 'home'};
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= 小工具 ================= */
+/** 建立 DOM 元素。attrs 的 class、html、on* 有特別處理，其餘當作屬性。 */
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  Object.entries(attrs).forEach(([key, value]) => {
+    if (value === false || value === null || value === undefined) return;
+    if (key === 'class') node.className = value;
+    else if (key === 'html') node.innerHTML = value;
+    else if (key === 'style') node.style.cssText = value;
+    else if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+    else node.setAttribute(key, value === true ? '' : value);
+  });
+  children.flat().forEach(child => node.append(child));
+  return node;
+}
+const byId = id => document.getElementById(id);
+const pitchHeight = item => SEMITONE[item.degree] + 12 * item.octave;
+const pitchHz = (degree, octave) => song.tonicHz * 2 ** ((SEMITONE[degree] + 12 * octave) / 12);
+const sumBeats = beats => beats.reduce((sum, value) => sum + value, 0);
+/** 3.5 → 「3 拍半」、0.5 → 「半拍」、4 → 「4 拍」。 */
+function formatBeats(value) {
+  const whole = Math.floor(value);
+  const half = value - whole >= 0.5;
+  if (!whole) return half ? '半拍' : '0 拍';
+  return `${whole} 拍${half ? '半' : ''}`;
+}
+function setFeedback(line, isCorrect, text) {
+  line.className = `fb ${isCorrect ? 'ok' : 'bad'}`;
+  line.textContent = text;
+}
+let toastTimer = null;
+function showToast(text) {
+  const toast = byId('toast');
+  toast.textContent = text;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 5000);
+}
+
+/* ================= 聲音：田調錄音與合成譜音 ================= */
+const recording = new Audio();
+recording.preload = 'auto';
+let audioContext = null;
+let liveVoices = [];
+let timers = [];
+let recordingTimer = null;
+let activeButton = null;
+let afterStop = null;
+
+const recordingBlobs = {};
+/** 換成這首歌的錄音。第一次先直接串流，同時把整個檔抓進記憶體，之後跳到任何一秒都不用再等網路。 */
+function useRecording(target) {
+  const url = encodeURI(AUDIO_ROOT + target.audio);
+  if (recording.dataset.url !== url) {
+    recording.pause();
+    recording.dataset.url = url;
+    recording.src = recordingBlobs[url] || url;
+  }
+  if (url in recordingBlobs) return;
+  recordingBlobs[url] = null;
+  fetch(url)
+    .then(response => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.blob();
+    })
+    .then(blob => {
+      recordingBlobs[url] = URL.createObjectURL(blob);
+      if (recording.dataset.url === url && recording.paused) recording.src = recordingBlobs[url];
+    })
+    .catch(error => {
+      console.warn('錄音改用串流播放：', error);
+      delete recordingBlobs[url];
+    });
+}
+recording.addEventListener('error', () => showToast('錄音檔載入失敗。請重新整理頁面再試一次。'));
+
+function getAudioContext() {
+  if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioContext.state === 'suspended') audioContext.resume().catch(error => console.warn(error));
+  return audioContext;
+}
+
+/** 停掉所有正在播的聲音，並把播放按鈕恢復原狀。 */
+function stopAll() {
+  clearInterval(recordingTimer);
+  recordingTimer = null;
+  recording.pause();
+  timers.forEach(clearTimeout);
+  timers = [];
+  if (audioContext) {
+    const now = audioContext.currentTime;
+    liveVoices.forEach(voice => {
+      try {
+        voice.gain.gain.cancelScheduledValues(now);
+        voice.gain.gain.setValueAtTime(0.0001, now);
+      } catch (error) { console.warn(error); }
+      voice.oscillators.forEach(oscillator => { try { oscillator.stop(now + 0.03); } catch (error) { /* 已經停了 */ } });
+    });
+  }
+  liveVoices = [];
+  if (activeButton) {
+    activeButton.classList.remove('on');
+    activeButton.textContent = activeButton.dataset.label;
+    activeButton = null;
+  }
+  if (afterStop) {
+    const cleanup = afterStop;
+    afterStop = null;
+    cleanup();
+  }
+}
+
+/**
+ * 播放田調錄音的一段。
+ * @param {number} from 開始的真實秒
+ * @param {number} to 結束的真實秒
+ * @param {{onTick?: (seconds: number) => void}} [options] 播放中每 30 毫秒回報目前的真實秒
+ */
+function playRecording(from, to, {onTick} = {}) {
+  const seek = () => { try { recording.currentTime = from / SLOW_RATIO; } catch (error) { console.warn(error); } };
+  recording.playbackRate = state.speed / SLOW_RATIO;
+  if (recording.readyState >= 1) seek();
+  else recording.addEventListener('loadedmetadata', seek, {once: true});
+  const started = recording.play();
+  if (started && started.catch) {
+    started.catch(error => {
+      console.warn(error);
+      showToast('聲音播不出來。等幾秒再按一次，或檢查裝置的音量。');
+      stopAll();
+    });
+  }
+  recordingTimer = setInterval(() => {
+    recording.playbackRate = state.speed / SLOW_RATIO;
+    const seconds = recording.currentTime * SLOW_RATIO;
+    if (onTick) onTick(seconds);
+    if (seconds >= to || recording.ended) stopAll();
+  }, 30);
+}
+
+function scheduleTone(hz, when, duration, volume = 0.3, glideToHz = null) {
+  const context = getAudioContext();
+  const gain = context.createGain();
+  gain.gain.setValueAtTime(0.0001, when);
+  gain.gain.linearRampToValueAtTime(volume, when + 0.02);
+  gain.gain.setValueAtTime(volume, when + Math.max(0.03, duration - 0.06));
+  gain.gain.exponentialRampToValueAtTime(0.0001, when + duration + 0.08);
+  gain.connect(context.destination);
+  const oscillators = [[1, 'triangle', 1], [2, 'sine', 0.3], [3, 'sine', 0.1]].map(([harmonic, type, level]) => {
+    const oscillator = context.createOscillator();
+    const partial = context.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(hz * harmonic, when);
+    if (glideToHz) {
+      oscillator.frequency.setValueAtTime(hz * harmonic, when + duration * 0.45);
+      oscillator.frequency.linearRampToValueAtTime(glideToHz * harmonic, when + duration);
+    }
+    partial.gain.value = level;
+    oscillator.connect(partial);
+    partial.connect(gain);
+    oscillator.start(when);
+    oscillator.stop(when + duration + 0.12);
+    return oscillator;
+  });
+  liveVoices.push({gain, oscillators});
+}
+
+function scheduleClick(when, isDownbeat) {
+  const context = getAudioContext();
+  const gain = context.createGain();
+  const oscillator = context.createOscillator();
+  oscillator.type = 'square';
+  oscillator.frequency.value = isDownbeat ? 1500 : 1000;
+  gain.gain.setValueAtTime(0.06, when);
+  gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.04);
+  oscillator.connect(gain);
+  gain.connect(context.destination);
+  oscillator.start(when);
+  oscillator.stop(when + 0.05);
+  liveVoices.push({gain, oscillators: [oscillator]});
+}
+
+/** 按琴鍵或數字時發出的單音。 */
+function previewTone(hz) {
+  stopAll();
+  scheduleTone(hz, getAudioContext().currentTime + 0.02, 0.9);
+}
+
+/**
+ * 用合成音把一串音符唱出來（速度跟著目前選的倍速）。
+ * @param {Array} notes 音符；degree 是 0 或 null 的當作休止
+ * @param {{onNote?: (index: number) => void, withClick?: boolean}} [options]
+ */
+function playNotes(notes, {onNote, withClick = false} = {}) {
+  const context = getAudioContext();
+  const beatOf = item => 60 / ((item.bpm || song.tempo) * state.speed);
+  const startAt = context.currentTime + 0.1;
+  let cursor = 0;
+  notes.forEach((item, index) => {
+    const when = startAt + cursor;
+    if (item.degree && !item.tied) {
+      let held = item.beats * beatOf(item);
+      for (let ahead = index + 1; ahead < notes.length && notes[ahead].tied; ahead += 1) held += notes[ahead].beats * beatOf(notes[ahead]);
+      const next = notes.slice(index + 1).find(other => !other.tied);
+      const glideTo = item.glide && next && next.degree ? pitchHz(next.degree, next.octave) : null;
+      scheduleTone(pitchHz(item.degree, item.octave), when, held * 0.96, 0.3, glideTo);
+    }
+    if (onNote) timers.push(setTimeout(() => onNote(index), (when - context.currentTime) * 1000));
+    cursor += item.beats * beatOf(item);
+  });
+  if (withClick && notes.length) {
+    const beat = beatOf(notes[0]);
+    for (let beatIndex = 0; beatIndex * beat < cursor - 0.001; beatIndex += 1) scheduleClick(startAt + beatIndex * beat, beatIndex % 4 === 0);
+  }
+  timers.push(setTimeout(stopAll, (startAt - context.currentTime + cursor) * 1000 + 200));
+}
+
+/** 播放按鈕：按一下開始，再按一下停止；同一時間只會有一個在播。 */
+function playButton(label, start) {
+  const button = el('button', {class: 'btn play', type: 'button'}, label);
+  button.dataset.label = label;
+  button.addEventListener('click', () => {
+    const wasPlaying = activeButton === button;
+    stopAll();
+    if (wasPlaying) return;
+    activeButton = button;
+    button.classList.add('on');
+    button.textContent = '■ 停止';
+    start();
+  });
+  return button;
+}
+const recordingButton = (label, from, to) => playButton(label, () => playRecording(from, to));
+
+/** 速度切換：原速、0.75 倍、0.5 倍（老師聽校時用的就是這兩種慢速）。 */
+function speedControl() {
+  const group = el('div', {class: 'speed', role: 'group', 'aria-label': '錄音速度'});
+  [[1, '原速'], [0.75, '0.75 倍'], [0.5, '0.5 倍']].forEach(([value, label]) => {
+    const button = el('button', {type: 'button', 'data-speed': value, 'aria-pressed': String(state.speed === value)}, label);
+    button.addEventListener('click', () => {
+      state.speed = value;
+      document.querySelectorAll('.speed button').forEach(other => other.setAttribute('aria-pressed', String(Number(other.dataset.speed) === value)));
+      save();
+    });
+    group.append(button);
+  });
+  return group;
+}
+
+/* ================= 簡譜元件 ================= */
+/** 一個音符格：高音點、數字、減時線、低音點、歌詞。 */
+function noteCell(item, {tag = 'span', index = null, arrow = null} = {}) {
+  const cell = el(tag, {class: `n${item.degree === 0 ? ' rest' : ''}${item.tied ? ' tied' : ''}`, type: tag === 'button' ? 'button' : null});
+  if (index !== null) cell.dataset.k = index;
+  const digit = el('span', {class: 'dg'}, item.degree === null ? '？' : String(item.degree));
+  if (item.beats === 1.5 || item.beats === 0.75) digit.append(el('i', {class: 'aug'}, '·'));
+  if (arrow) digit.append(el('i', {class: 'gl'}, arrow));
+  cell.append(
+    el('span', {class: 'hi'}, item.octave > 0 ? '●' : ''),
+    digit,
+    el('span', {class: `ul${item.beats <= 0.25 ? ' u2' : item.beats < 1 ? ' u1' : ''}`}),
+    el('span', {class: 'lo'}, item.octave < 0 ? '●' : ''),
+    el('span', {class: 'ly'}, item.lyric || ''),
+  );
+  return cell;
+}
+/** 兩拍以上的音，後面補上延長線「–」，每條一拍。 */
+function extensionCells(item) {
+  const count = item.beats >= 2 ? item.beats - 1 : 0;
+  return Array.from({length: count}, () => el('span', {class: 'n ext'},
+    el('span', {class: 'hi'}), el('span', {class: 'dg'}, '–'), el('span', {class: 'ul'}), el('span', {class: 'lo'}), el('span', {class: 'ly'})));
+}
+/** 不能改的一小節。following 是下一小節的第一個音，用來決定滑音箭頭的方向。 */
+function staticBar(items, {following = null, firstIndex = null, label = ''} = {}) {
+  const bar = el('span', {class: 'bar'});
+  if (label) bar.append(el('b', {class: 'mark'}, label));
+  items.forEach((item, position) => {
+    const next = items[position + 1] || following;
+    const arrow = item.glide && next && next.degree ? (pitchHeight(next) > pitchHeight(item) ? '↗' : '↘') : null;
+    bar.append(noteCell(item, {index: firstIndex === null ? null : firstIndex + position, arrow}), ...extensionCells(item));
+  });
+  return bar;
+}
+
+/** 音高曲線圖。回傳 SVG 和移動紅色播放線的函式。 */
+function buildCurve({from, to, low, high, labels = [], showDigits = true, barStarts = [], title}) {
+  const width = 1000;
+  const height = showDigits ? 310 : 280;
+  const box = {left: 46, right: 12, top: 30, bottom: showDigits ? 78 : 46};
+  const xOf = time => box.left + (time - from) / (to - from) * (width - box.left - box.right);
+  const yOf = semis => box.top + (high - semis) / (high - low) * (height - box.top - box.bottom);
+  const parts = [];
+  [[-5, 5, -1], [-3, 6, -1], [0, 1, 0], [2, 2, 0], [4, 3, 0], [7, 5, 0]]
+    .filter(([semis]) => semis > low && semis < high)
+    .forEach(([semis, degree, octave]) => {
+      const y = yOf(semis);
+      parts.push(`<line class="deg" x1="${box.left}" x2="${width - box.right}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`);
+      parts.push(`<text class="degname" x="${box.left - 18}" y="${y.toFixed(1)}" dy=".35em" text-anchor="middle">${degree}</text>`);
+      if (octave < 0) parts.push(`<circle class="degdot" cx="${box.left - 18}" cy="${(y + 15).toFixed(1)}" r="2.4"/>`);
+    });
+  barStarts.forEach((time, index) => {
+    const x = xOf(Math.max(time, from));
+    if (index) parts.push(`<line class="barline" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${box.top - 4}" y2="${height - box.bottom + 6}"/>`);
+    parts.push(`<text class="barname" x="${(x + 6).toFixed(1)}" y="${box.top - 12}">第 ${index + 1} 小節</text>`);
+  });
+  const runs = CURVE.filter(([time]) => time >= from && time <= to).reduce((list, point) => {
+    const run = list[list.length - 1];
+    const last = run && run[run.length - 1];
+    if (last && point[0] - last[0] <= 0.07 && Math.abs(point[1] - last[1]) <= 3) run.push(point);
+    else list.push([point]);
+    return list;
+  }, []);
+  runs.forEach(run => {
+    if (run.length === 1) parts.push(`<circle class="dot" cx="${xOf(run[0][0]).toFixed(1)}" cy="${yOf(run[0][1]).toFixed(1)}" r="2.2"/>`);
+    else parts.push(`<polyline class="pitch" points="${run.map(([time, semis]) => `${xOf(time).toFixed(1)},${yOf(semis).toFixed(1)}`).join(' ')}"/>`);
+  });
+  labels.forEach(label => {
+    const x = xOf(label.time).toFixed(1);
+    const base = height - box.bottom;
+    parts.push(`<line class="tick" x1="${x}" x2="${x}" y1="${base + 6}" y2="${base + 14}"/>`);
+    if (showDigits) {
+      parts.push(`<text class="digit" x="${x}" y="${base + 38}" text-anchor="middle">${label.degree}</text>`);
+      if (label.octave < 0) parts.push(`<circle class="dot" cx="${x}" cy="${base + 45}" r="2.2"/>`);
+    }
+    if (label.lyric) parts.push(`<text class="lyric" x="${x}" y="${height - 10}" text-anchor="middle">${label.lyric}</text>`);
+  });
+  parts.push(`<line class="playhead" x1="0" x2="0" y1="${box.top - 4}" y2="${height - box.bottom + 6}" visibility="hidden"/>`);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.setAttribute('class', 'curve');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', title);
+  svg.innerHTML = parts.join('');
+  const playhead = svg.querySelector('.playhead');
+  const setPlayhead = seconds => {
+    const visible = seconds !== null && seconds >= from && seconds <= to;
+    playhead.setAttribute('visibility', visible ? 'visible' : 'hidden');
+    if (visible) playhead.setAttribute('transform', `translate(${xOf(seconds).toFixed(1)} 0)`);
+  };
+  return {svg, setPlayhead};
+}
+/** 會帶著曲線上的紅線一起走的錄音播放按鈕。 */
+function curvePlayButton(label, curve, from, to) {
+  return playButton(label, () => {
+    afterStop = () => curve.setPlayhead(null);
+    playRecording(from, to, {onTick: curve.setPlayhead});
+  });
+}
+
+/* ================= 共用的題型 ================= */
+/** 選擇題：答錯可以再選，答對後鎖定並呼叫 onCorrect。 */
+function buildQuiz({question, options, onCorrect, extras = []}) {
+  const box = el('div', {class: 'quiz'}, el('p', {class: 'q'}, question), ...extras);
+  const list = el('div', {class: options.some(option => typeof option.text !== 'string') ? 'opts pics' : 'opts'});
+  const line = el('p', {class: 'fb', role: 'status', 'aria-live': 'polite'});
+  let solved = false;
+  options.forEach(option => {
+    const button = el('button', {class: 'opt', type: 'button', 'aria-label': option.label || null}, option.text);
+    button.addEventListener('click', () => {
+      if (solved) return;
+      setFeedback(line, option.correct, option.reply);
+      button.classList.add(option.correct ? 'ok' : 'bad');
+      if (!option.correct) return;
+      solved = true;
+      list.querySelectorAll('button').forEach(other => { other.disabled = other !== button; });
+      onCorrect();
+    });
+    list.append(button);
+  });
+  box.append(list, line);
+  return box;
+}
+
+/** 改長短的編輯器：點音符換拍數，下方的格子顯示這小節用了幾拍。 */
+function durationEditor(truth, initialBeats) {
+  const beats = initialBeats.slice();
+  const sheet = el('div', {class: 'jp big'});
+  const meter = el('div', {class: 'meter', 'aria-hidden': 'true'});
+  const totalLine = el('p', {class: 'total', role: 'status'});
+  const draw = focusIndex => {
+    const bar = el('span', {class: 'bar'});
+    truth.forEach((item, index) => {
+      const shown = {...item, beats: beats[index], glide: false};
+      const button = noteCell(shown, {tag: 'button'});
+      button.classList.add('cell');
+      button.setAttribute('aria-label', `第 ${index + 1} 個音 ${item.lyric}，現在是${BEAT_NAME[beats[index]]}，點一下換長度`);
+      button.append(el('span', {class: 'durtag'}, BEAT_NAME[beats[index]]));
+      button.addEventListener('click', () => {
+        beats[index] = BEAT_CHOICES[(BEAT_CHOICES.indexOf(beats[index]) + 1) % BEAT_CHOICES.length];
+        draw(index);
+      });
+      bar.append(button, ...extensionCells(shown));
+    });
+    sheet.replaceChildren(bar);
+    if (focusIndex !== undefined) sheet.querySelectorAll('button')[focusIndex].focus();
+    const halves = beats.flatMap((value, index) => Array(value * 2).fill(index % 2 ? 'b' : 'a'));
+    const slotCount = Math.max(8, halves.length);
+    const groups = [];
+    for (let slot = 0; slot < slotCount; slot += 2) {
+      groups.push(el('span', {class: 'beat'}, [slot, slot + 1].filter(position => position < slotCount)
+        .map(position => el('i', {class: `${halves[position] || ''}${position >= 8 ? ' over' : ''}`}))));
+    }
+    meter.replaceChildren(...groups);
+    const total = sumBeats(beats);
+    totalLine.textContent = `現在一共 ${formatBeats(total)}（要剛好 4 拍）`;
+    totalLine.className = `total${total === 4 ? ' ok' : ''}`;
+  };
+  draw();
+  return {
+    sheet, meter, totalLine,
+    total: () => sumBeats(beats),
+    firstMismatch: () => beats.findIndex((value, index) => value !== truth[index].beats),
+    notes: () => truth.map((item, index) => ({...item, beats: beats[index], glide: false})),
+    reveal: () => { truth.forEach((item, index) => { beats[index] = item.beats; }); draw(); },
+    beatsAt: index => beats[index],
+  };
+}
+/** 檢查長短編輯器的答案，回傳要顯示的句子。 */
+function judgeDuration(editor, truth) {
+  const total = editor.total();
+  if (total < 4) return {ok: false, text: `現在是 ${formatBeats(total)}，還不到 4 拍。`};
+  if (total > 4) return {ok: false, text: `現在是 ${formatBeats(total)}，超過 4 拍了。`};
+  const wrongIndex = editor.firstMismatch();
+  if (wrongIndex === -1) return {ok: true, text: '剛好 4 拍，而且跟長輩唱的一樣！'};
+  const direction = editor.beatsAt(wrongIndex) < truth[wrongIndex].beats ? '長' : '短';
+  const name = truth[wrongIndex].lyric ? `「${truth[wrongIndex].lyric}」` : '';
+  return {ok: false, text: `剛好 4 拍，可是跟錄音不一樣。第 ${wrongIndex + 1} 個音${name}要再${direction}一點。`};
+}
+/** 連續答錯三次後出現的「看答案」按鈕，避免卡關。 */
+function revealAfterTries(row, reveal) {
+  let tries = 0;
+  let shown = false;
+  return () => {
+    tries += 1;
+    if (tries < 3 || shown) return;
+    shown = true;
+    row.append(el('button', {class: 'btn ghost', type: 'button', onclick: reveal}, '卡住了？看答案'));
+  };
+}
+
+/* ================= 五線譜（用 VexFlow 繪製） ================= */
+const VF = window.Vex ? window.Vex.Flow : null;
+const STAFF_DURATION = {0.25: '16', 0.5: '8', 0.75: '8d', 1: 'q', 1.5: 'qd', 2: 'h', 3: 'hd', 4: 'w'};
+const SOLFEGE = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'];
+/** 1＝C 的對照：簡譜的 1 是中央 C（c/4），高八度的 1 是 c/5。 */
+const staffKey = item => `${'cdefgab'[item.degree - 1]}/${4 + item.octave}`;
+const svgNode = (tag, attrs) => {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+  return node;
+};
+
+/**
+ * 畫一小節五線譜，和簡譜共用同一份音符資料。
+ * @param {Array} items 音符
+ * @param {{clef?: boolean, time?: boolean, endBar?: 'single'|'repeat'|'end'|'none', width?: number, height?: number, spacing?: number, tieOut?: boolean}} [options]
+ *   tieOut：這小節最後一個音要連到下一小節。小節內的連結線和從上一小節連過來的線，依音符的 tied 自動畫出
+ *   height 是圖高（有很低的音時要留高一點），spacing 是每個音占的寬度
+ * @returns {{holder: HTMLElement, svg: SVGElement|null, noteX: number[]}} noteX 是每個音符頭左緣的 x 座標
+ */
+function staffBar(items, {clef = false, time = false, endBar = 'single', width = 0, height = 96, spacing = 42, tieOut = false} = {}) {
+  const holder = el('span', {class: 'staff'});
+  const result = {holder, svg: null, noteX: []};
+  if (!VF) {
+    holder.textContent = '五線譜沒有載入成功，請重新整理頁面。';
+    return result;
+  }
+  try {
+    const needed = (clef ? 44 : 10) + (time ? 28 : 0) + items.length * spacing + 18;
+    const fullWidth = Math.max(needed, Math.ceil(width));
+    const renderer = new VF.Renderer(holder, VF.Renderer.Backends.SVG);
+    renderer.resize(fullWidth, height);
+    const context = renderer.getContext();
+    context.setFillStyle('#1c2731');
+    context.setStrokeStyle('#1c2731');
+    const stave = new VF.Stave(0, 0, fullWidth - 1, {space_above_staff_ln: 2.6});
+    const barTypes = {single: VF.Barline.type.SINGLE, repeat: VF.Barline.type.REPEAT_END, end: VF.Barline.type.END, none: VF.Barline.type.NONE};
+    stave.setBegBarType(VF.Barline.type.NONE);
+    stave.setEndBarType(barTypes[endBar]);
+    if (clef) stave.addClef('treble');
+    if (time) stave.addTimeSignature('4/4');
+    stave.setContext(context).draw();
+    const staveNotes = items.map(item => {
+      const isRest = item.degree === 0;
+      const staveNote = new VF.StaveNote({keys: [isRest ? 'b/4' : staffKey(item)], duration: STAFF_DURATION[item.beats] + (isRest ? 'r' : ''), auto_stem: true});
+      if ([0.75, 1.5, 3].includes(item.beats)) VF.Dot.buildAndAttach([staveNote]);
+      return staveNote;
+    });
+    const beams = VF.Beam.generateBeams(staveNotes);
+    VF.Formatter.FormatAndDraw(context, stave, staveNotes);
+    beams.forEach(beam => beam.setContext(context).draw());
+    const drawTie = (first, last) => new VF.StaveTie({first_note: first, last_note: last, first_indices: [0], last_indices: [0]}).setContext(context).draw();
+    items.forEach((item, index) => {
+      if (!item.tied) return;
+      drawTie(index ? staveNotes[index - 1] : null, staveNotes[index]);
+    });
+    if (tieOut) drawTie(staveNotes[staveNotes.length - 1], null);
+    result.noteX = staveNotes.map(staveNote => staveNote.getAbsoluteX());
+    result.svg = holder.querySelector('svg');
+  } catch (error) {
+    console.warn('五線譜繪製失敗：', error);
+    holder.textContent = '這一小節的五線譜畫不出來。';
+  }
+  return result;
+}
+
+/** 發出指定拍數的長音，用來比較音符的長短。 */
+function previewLength(beats) {
+  stopAll();
+  scheduleTone(pitchHz(5, 0), getAudioContext().currentTime + 0.02, beats * 60 / song.tempo);
+}
+
+/** 數字樓梯：越右邊越高。withNames 會在數字下面加上唱名。 */
+function buildStairs(onPick, withNames = false) {
+  const stairs = el('div', {class: 'stairs', role: 'group', 'aria-label': '數字樓梯，越右邊聲音越高'});
+  [1, 2, 3, 4, 5, 6, 7].forEach(degree => {
+    const step = el('button', {type: 'button', style: `--step:${degree}`}, String(degree), withNames ? el('small', {}, SOLFEGE[degree - 1]) : '');
+    step.addEventListener('click', () => onPick(degree));
+    stairs.append(step);
+  });
+  return stairs;
+}
+
+/**
+ * 填音高的練習單：先點「？」，再按樓梯上的數字。
+ * @param {{barIndexes: number[], fixedKeys?: string[], onSolved: () => void}} options fixedKeys 用「小節:位置」指定已經寫好的音
+ */
+function pitchWorksheet({barIndexes, fixedKeys = [], onSolved}) {
+  const cells = barIndexes.flatMap(barIndex => song.score[barIndex].map((item, position) => {
+    const fixed = fixedKeys.includes(`${barIndex}:${position}`);
+    return {item, barIndex, fixed, value: fixed ? item.degree : null, verdict: '', hint: ''};
+  }));
+  let selected = cells.findIndex(cell => !cell.fixed);
+  let solved = false;
+  const sheet = el('div', {class: 'jp big'});
+  const line = el('p', {class: 'fb', role: 'status', 'aria-live': 'polite'});
+  const actions = el('div', {class: 'row'});
+  const draw = () => {
+    sheet.replaceChildren(...barIndexes.map(barIndex => {
+      const bar = el('span', {class: 'bar'});
+      cells.forEach((cell, index) => {
+        if (cell.barIndex !== barIndex) return;
+        const button = noteCell({...cell.item, degree: cell.value, glide: false}, {tag: 'button'});
+        button.className += ` cell ${cell.verdict}${index === selected && !solved ? ' sel' : ''}`;
+        button.disabled = cell.fixed || solved;
+        button.setAttribute('aria-label', `第 ${index + 1} 個音，${cell.value === null ? '還沒填' : `填了 ${cell.value}`}`);
+        if (cell.hint) button.append(el('span', {class: 'hint'}, cell.hint));
+        button.addEventListener('click', () => { selected = index; draw(); });
+        bar.append(button, ...extensionCells(cell.item));
+      });
+      return bar;
+    }));
+  };
+  const stairs = buildStairs(degree => {
+    const cell = cells[selected];
+    previewTone(pitchHz(degree, cell && !solved ? cell.item.octave : 0));
+    if (solved || !cell || cell.fixed) return;
+    Object.assign(cell, {value: degree, verdict: '', hint: ''});
+    const nextEmpty = cells.findIndex((other, index) => index > selected && !other.fixed && other.value === null);
+    if (nextEmpty !== -1) selected = nextEmpty;
+    draw();
+  });
+  const finish = () => {
+    solved = true;
+    draw();
+    setFeedback(line, true, '全部答對！');
+    onSolved();
+  };
+  const countTry = revealAfterTries(actions, () => {
+    cells.forEach(cell => Object.assign(cell, {value: cell.item.degree, verdict: cell.fixed ? '' : 'ok', hint: ''}));
+    finish();
+  });
+  const checkButton = el('button', {class: 'btn primary', type: 'button'}, '檢查');
+  checkButton.addEventListener('click', () => {
+    if (solved) return;
+    const wrongCount = cells.filter(cell => !cell.fixed).reduce((count, cell) => {
+      const correct = cell.value === cell.item.degree;
+      const hint = correct ? '' : cell.value === null ? '？' : SEMITONE[cell.value] < SEMITONE[cell.item.degree] ? '↑' : '↓';
+      Object.assign(cell, {verdict: correct ? 'ok' : 'bad', hint});
+      return count + (correct ? 0 : 1);
+    }, 0);
+    if (!wrongCount) { finish(); return; }
+    draw();
+    const emptyCount = cells.filter(cell => cell.value === null).length;
+    setFeedback(line, false, emptyCount
+      ? `還有 ${emptyCount} 格沒填。先點「？」，再按數字。`
+      : `還有 ${wrongCount} 個音不對。↑ 是要再高一點，↓ 是要再低一點。`);
+    countTry();
+  });
+  actions.append(playButton('▶ 聽我寫的', () => playNotes(cells.map(cell => ({...cell.item, degree: cell.value, glide: false})))), checkButton);
+  draw();
+  return {sheet, stairs, actions, line};
+}
+
+/**
+ * 蓋章定稿關（三首歌共用）：每小節上面五線譜、下面簡譜；可以跟著錄音或譜音看譜；三項檢查都勾了才能蓋章。
+ * @param {object} config
+ * @param {string} config.songKey SONGS 裡的歌
+ * @param {number[]} config.rows 每一行從第幾小節開始（索引）
+ * @param {Object<number, string>} [config.marks] 小節左上角的標記，例如 {0: '領', 5: '答'}
+ * @param {Object<number, string>} [config.endMarks] 小節右上角的標記，例如 D.C.
+ * @param {number[]} [config.repeatAt] 結尾是反覆記號的小節
+ * @param {boolean} [config.finalBar] 最後一小節畫終止線（沒有反覆時）
+ * @param {Array<[number, number]>} config.follow 第一遍演唱每小節開始的 [真實秒, 小節索引]
+ * @param {[number, number]} config.followRange 「聽長輩唱，看譜」播放的真實秒範圍
+ */
+function finalLevel({id, songKey, station, title, mission, rows, marks = {}, endMarks = {}, repeatAt = [], finalBar = false, follow, followRange, tempoText, steps = null, doneNote}) {
+  return {id, song: songKey, station, title, mission, mount(body, complete) {
+    const target = SONGS[songKey];
+    const score = target.score;
+    const sheet = el('div', {class: 'jp score'});
+    const flat = score.flat();
+    let runningIndex = 0;
+    const duos = score.map((items, barIndex) => {
+      const following = score[barIndex + 1] ? score[barIndex + 1][0] : null;
+      const bar = staticBar(items, {following, firstIndex: runningIndex});
+      bar.dataset.bar = barIndex;
+      if (repeatAt.includes(barIndex)) bar.classList.add('repeat');
+      if (finalBar && barIndex === score.length - 1) bar.classList.add('final');
+      const label = el('span', {class: 'duolabel'},
+        el('span', {}, marks[barIndex] ? el('b', {class: 'mark'}, marks[barIndex]) : ''),
+        el('span', {}, endMarks[barIndex] ? el('b', {class: 'mark'}, endMarks[barIndex]) : ''));
+      const duo = el('span', {class: 'duo'}, label, bar);
+      if (barIndex && rows.includes(barIndex)) sheet.append(el('span', {class: 'brk'}));
+      sheet.append(duo);
+      runningIndex += items.length;
+      return {duo, bar, items, barIndex};
+    });
+    /** 簡譜排好之後，量出每小節的寬度，在它上面畫出一樣寬的五線譜。 */
+    const drawStaves = () => duos.forEach(({duo, bar, items, barIndex}) => {
+      const next = score[barIndex + 1];
+      const endBar = repeatAt.includes(barIndex) ? 'repeat' : finalBar && barIndex === score.length - 1 ? 'end' : 'single';
+      const staff = staffBar(items, {clef: rows.includes(barIndex), time: barIndex === 0, width: bar.getBoundingClientRect().width, height: 104,
+        spacing: window.innerWidth < 600 ? 27 : 36,
+        endBar, tieOut: Boolean(next && next[0].tied)});
+      duo.insertBefore(staff.holder, bar);
+    });
+    const clearMarks = () => sheet.querySelectorAll('.now').forEach(node => node.classList.remove('now'));
+    const followRecording = playButton('▶ 聽長輩唱，看譜', () => {
+      afterStop = clearMarks;
+      playRecording(followRange[0], followRange[1], {onTick: seconds => {
+        const barIndex = follow.reduce((found, [start, index]) => (seconds >= start ? index : found), follow[0][1]);
+        sheet.querySelectorAll('.bar').forEach(bar => bar.classList.toggle('now', Number(bar.dataset.bar) === barIndex));
+      }});
+    });
+    const followNotes = playButton('▶ 聽譜音', () => {
+      afterStop = clearMarks;
+      playNotes(flat, {onNote: index => {
+        clearMarks();
+        const cell = sheet.querySelector(`[data-k="${index}"]`);
+        if (cell) cell.classList.add('now');
+      }});
+    });
+    const scoreWrap = el('div', {class: 'scorewrap'},
+      el('div', {class: 'scorehead'}, el('h3', {}, target.title), el('span', {}, `五線譜＋簡譜　1＝C　4/4　${tempoText}　製譜：賴奕芸`)), sheet);
+    const stampButton = el('button', {class: 'btn primary', type: 'button', disabled: true}, '蓋章定稿');
+    const checks = el('div', {class: 'checks'});
+    ['每個小節都是 4 拍', '歌詞照實際聽到的寫', '分享之前，會先問膽曼部落的長輩'].forEach((text, index) => {
+      const box = el('input', {type: 'checkbox', id: `finalCheck${index}`});
+      box.addEventListener('change', () => { stampButton.disabled = !Array.from(checks.querySelectorAll('input')).every(input => input.checked); });
+      checks.append(el('label', {for: `finalCheck${index}`}, box, text));
+    });
+    const summary = steps ? el('div', {class: 'panel', hidden: true}, el('h3', {}, '你走過的採譜步驟'),
+      el('ol', {class: 'steps'}, ...steps.map(text => el('li', {}, text)))) : '';
+    stampButton.addEventListener('click', () => {
+      if (scoreWrap.querySelector('.stamp')) return;
+      scoreWrap.append(el('div', {class: 'stamp', 'aria-hidden': 'true'}, '定稿'));
+      stampButton.disabled = true;
+      checks.querySelectorAll('input').forEach(input => { input.disabled = true; });
+      if (summary) summary.hidden = false;
+      complete(doneNote);
+    });
+    body.append(
+      el('div', {class: 'panel'}, scoreWrap, el('div', {class: 'row'}, followRecording, followNotes, speedControl())),
+      el('div', {class: 'panel'}, el('h3', {}, '定稿前檢查'), checks, stampButton),
+      summary);
+    drawStaves();
+  }};
+}
+
+/** 拍子偵探關（三首歌共用）：點音符換長度，湊滿 4 拍而且跟錄音一樣。 */
+function rhythmLevel({id, songKey, station, title, mission, barIndex, clip, legend = false, doneNote}) {
+  return {id, song: songKey, station, title, mission, mount(body, complete) {
+    const truth = SONGS[songKey].score[barIndex].map(item => ({...item, glide: false}));
+    const editor = durationEditor(truth, truth.map(() => 1));
+    const line = el('p', {class: 'fb', role: 'status', 'aria-live': 'polite'});
+    const actions = el('div', {class: 'row'});
+    let solved = false;
+    const finish = text => {
+      solved = true;
+      setFeedback(line, true, text);
+      complete(doneNote);
+    };
+    const countTry = revealAfterTries(actions, () => { editor.reveal(); finish('這是長輩唱的長短。對照錄音再聽一次。'); });
+    const checkButton = el('button', {class: 'btn primary', type: 'button'}, '檢查');
+    checkButton.addEventListener('click', () => {
+      if (solved) return;
+      const result = judgeDuration(editor, truth);
+      if (result.ok) { finish(result.text); return; }
+      setFeedback(line, false, result.text);
+      countTry();
+    });
+    actions.append(playButton('▶ 聽我寫的（有拍點）', () => playNotes(editor.notes(), {withClick: true})), checkButton);
+    const sample = (beats, text) => el('span', {}, el('span', {class: 'jp'}, noteCell(note(1, 0, beats)), ...extensionCells(note(1, 0, beats))), text);
+    if (legend) {
+      body.append(el('div', {class: 'panel'}, el('h3', {}, '簡譜怎麼寫長短'),
+        el('div', {class: 'legend'}, sample(0.5, '半拍'), sample(1, '1 拍'), sample(1.5, '1 拍半'), sample(2, '2 拍'))));
+    }
+    body.append(el('div', {class: 'panel'},
+      el('div', {class: 'row'}, recordingButton(`▶ 聽第 ${barIndex + 1} 小節`, clip[0], clip[1]), speedControl()),
+      editor.sheet, editor.meter, editor.totalLine, actions, line));
+  }};
+}
+
+/** 音高偵探關（新的兩首歌用）：聽錄音，把「？」換成數字。 */
+function pitchLevel({id, songKey, station, title, mission, barIndexes, clip, doneNote}) {
+  return {id, song: songKey, station, title, mission, mount(body, complete) {
+    const worksheet = pitchWorksheet({barIndexes, fixedKeys: [`${barIndexes[0]}:0`], onSolved: () => complete(doneNote)});
+    const label = barIndexes.length > 1 ? `▶ 聽第 ${barIndexes[0] + 1}～${barIndexes[barIndexes.length - 1] + 1} 小節` : `▶ 聽第 ${barIndexes[0] + 1} 小節`;
+    body.append(el('div', {class: 'panel'},
+      el('div', {class: 'row'}, recordingButton(label, clip[0], clip[1]), speedControl()),
+      worksheet.sheet,
+      el('p', {}, '先點一個「？」，再按下面的數字。數字下面或上面的點點已經畫好了，你只要填數字。'),
+      worksheet.stairs, worksheet.actions, worksheet.line));
+  }};
+}
+
+/** 一題接一題的選擇題，全部答對就過關。 */
+function mountQuizChain(body, questions, onDone) {
+  const ask = index => {
+    if (index === questions.length) { onDone(); return; }
+    const panel = el('div', {class: 'panel'}, buildQuiz({...questions[index], onCorrect: () => ask(index + 1)}));
+    body.append(panel);
+    if (index) panel.scrollIntoView({behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest'});
+  };
+  ask(0);
+}
+
+/* ================= 二十二個關卡 ================= */
+const LEVELS = [
+  {
+    id: 'ask', station: 0, title: '先問，再錄',
+    mission: '採歌的第一步是尊重。下面三個情況，你會怎麼做？',
+    mount(body, complete) {
+      const questions = [
+        {question: '情況一：到了膽曼部落，長輩正要開口唱歌。你手上有錄音機，第一步做什麼？', options: [
+          {text: '馬上按下錄音鍵', reply: '還沒問過長輩，不能先錄。'},
+          {text: '先說我們是誰、為什麼想學這首歌，問長輩可不可以錄音', correct: true, reply: '對。長輩知道我們要做什麼，也說好了，才開始錄。'},
+          {text: '躲在旁邊偷偷錄', reply: '偷錄是不尊重。歌是長輩的，要當面問。'}]},
+        {question: '情況二：錄到好聽的歌了！可以馬上傳到網路上給大家聽嗎？', options: [
+          {text: '可以，好歌就要分享', reply: '歌很好聽，但它不是我們自己的。想想要先問誰。'},
+          {text: '只要不寫長輩的名字就可以', reply: '不寫名字也一樣，歌還是部落的。'},
+          {text: '不行。這些歌是部落大家共有的，要先問族人同不同意', correct: true, reply: '對。要不要公開、給誰聽，由族人一起決定。'}]},
+        {question: '情況三：回學校整理時，有一句歌詞怎麼聽都聽不清楚。怎麼辦？', options: [
+          {text: '先做記號，下次回部落請教長輩', correct: true, reply: '對。唱的人最清楚，問了才不會記錯。'},
+          {text: '猜一個差不多的字寫上去', reply: '猜的字可能是錯的，以後學的人就跟著唱錯。'},
+          {text: '把那一句刪掉', reply: '刪掉，歌就不完整了。'}]},
+      ];
+      const showQuestion = index => {
+        if (index === questions.length) {
+          complete('老師和古謠隊去了膽曼部落兩次（5 月 16 日、6 月 14 日），錄了 9 首 Sa\'opo 生活歌謠。每一首都當場記下歌詞，還有哪裡領唱、哪裡答唱。');
+          return;
+        }
+        const panel = el('div', {class: 'panel'}, buildQuiz({...questions[index], onCorrect: () => showQuestion(index + 1)}));
+        body.append(panel);
+        if (index) panel.scrollIntoView({behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest'});
+      };
+      showQuestion(0);
+    },
+  },
+  {
+    id: 'who', station: 0, title: '誰在唱？',
+    mission: '部落的歌常常是一個人先唱，大家再接著唱。聽兩個片段，分出哪個是領唱、哪個是答唱。',
+    mount(body, complete) {
+      const clips = [
+        {name: '片段一', from: 0.35, to: LEAD_END, answer: '一個人領唱', praise: '對，只有一位長輩的聲音。'},
+        {name: '片段二', from: 12.25, to: PASS_END, answer: '大家一起答唱', praise: '對，男生女生都加進來了。'},
+      ];
+      let solvedCount = 0;
+      const lyrics = el('div', {class: 'panel', hidden: true},
+        el('h3', {}, '譜上這樣標'),
+        el('p', {class: 'lyricsheet'}, el('b', {}, '領'), 'ala ay to tasoki hay ya ko tireng iso kaka'),
+        el('p', {class: 'lyricsheet'}, el('b', {}, '答'), 'i yo in hoy yan na i yo in hoy yan i yo in hoy yan i yo in hoy yan'));
+      body.append(el('div', {class: 'row'}, speedControl()));
+      clips.forEach(clip => {
+        const line = el('p', {class: 'fb', role: 'status', 'aria-live': 'polite'});
+        const choices = el('div', {class: 'row'});
+        ['一個人領唱', '大家一起答唱'].forEach(text => {
+          const button = el('button', {class: 'opt', type: 'button'}, text);
+          button.addEventListener('click', () => {
+            const correct = text === clip.answer;
+            setFeedback(line, correct, correct ? clip.praise : '再聽一次：有幾個人的聲音？');
+            button.classList.add(correct ? 'ok' : 'bad');
+            if (!correct) return;
+            choices.querySelectorAll('button').forEach(other => { other.disabled = other !== button; });
+            solvedCount += 1;
+            if (solvedCount < clips.length) return;
+            lyrics.hidden = false;
+            complete('譜上會寫「領」和「答」兩個字，提醒大家哪裡一個人唱、哪裡一起唱。〈Tasoki〉領唱 5 小節、答唱 6 小節，全曲再反覆一次。');
+          });
+          choices.append(button);
+        });
+        body.append(el('div', {class: 'panel'}, el('h3', {}, clip.name), recordingButton(`▶ 聽${clip.name}`, clip.from, clip.to), choices, line));
+      });
+      body.append(lyrics);
+    },
+  },
+  {
+    id: 'lyrics', station: 0, title: '記歌詞',
+    mission: '聽領唱，把四張歌詞卡照唱的順序排好。聽不清楚可以放慢。',
+    mount(body, complete) {
+      const cards = ['ala ay to', 'tasoki', 'hay ya ko tireng', 'iso kaka'];
+      const trayOrder = [2, 0, 3, 1];
+      let placed = [];
+      let solved = false;
+      const slots = el('div', {class: 'slots'});
+      const tray = el('div', {class: 'row'});
+      const line = el('p', {class: 'fb', role: 'status', 'aria-live': 'polite'});
+      const follow = el('div', {class: 'panel', hidden: true});
+      const draw = () => {
+        const full = placed.length === cards.length;
+        slots.replaceChildren(...cards.map((_, position) => {
+          const cardIndex = placed[position];
+          const filled = cardIndex !== undefined;
+          const verdict = full ? (cardIndex === position ? ' ok' : ' bad') : '';
+          const slot = el('button', {class: `slot${filled ? ' filled' : ''}${verdict}`, type: 'button', disabled: solved || !filled,
+            'aria-label': filled ? `第 ${position + 1} 句：${cards[cardIndex]}，點一下拿下來` : `第 ${position + 1} 句，還沒放`}, filled ? cards[cardIndex] : `第 ${position + 1} 句`);
+          slot.addEventListener('click', () => { placed = placed.filter(index => index !== cardIndex); line.textContent = ''; draw(); });
+          return slot;
+        }));
+        tray.replaceChildren(...trayOrder.filter(index => !placed.includes(index)).map(index => {
+          const chip = el('button', {class: 'btn chip', type: 'button'}, cards[index]);
+          chip.addEventListener('click', () => { placed = [...placed, index]; check(); });
+          return chip;
+        }));
+      };
+      const check = () => {
+        if (placed.length < cards.length) { draw(); return; }
+        solved = placed.every((cardIndex, position) => cardIndex === position);
+        draw();
+        setFeedback(line, solved, solved ? '排對了！' : '順序還不對。點上面紅色的卡片可以拿下來重排。');
+        if (!solved) return;
+        follow.hidden = false;
+        follow.scrollIntoView({behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest'});
+      };
+      follow.append(buildQuiz({
+        question: '答唱的最後一句，歌詞單上寫的是 hay yan。老師放慢錄音，聽到的卻是 hoy yan。譜上要寫哪一個？',
+        extras: [recordingButton('▶ 聽答唱的結尾', 20.6, PASS_END)],
+        options: [
+          {text: 'hay yan（照歌詞單）', reply: '歌詞單也可能抄錯。再聽一次結尾。'},
+          {text: 'hoy yan（照聽到的）', correct: true, reply: '對。採譜要照實際唱出來的聲音記。'}],
+        onCorrect: () => complete('老師的規則：聽到的和歌詞單不一樣時，以實際聽到的為準。真的聽不清楚，就回部落請教長輩。'),
+      }));
+      body.append(
+        el('div', {class: 'panel'}, el('div', {class: 'row'}, recordingButton('▶ 聽領唱', 0.35, LEAD_END), speedControl()),
+          slots, el('p', {}, '點卡片，放進上面的格子：'), tray, line),
+        follow);
+      draw();
+    },
+  },
+  {
+    id: 'jianpu', station: 1, title: '簡譜教室',
+    mission: '簡譜用數字記音。先認識三件事：數字、點點、線，再通過小考。',
+    mount(body, complete) {
+      const cellPicture = item => el('span', {class: 'jp big'}, noteCell(item), ...extensionCells(item));
+      const tapCard = (item, caption, play) => {
+        const card = el('button', {class: 'tapcard', type: 'button', 'aria-label': caption}, cellPicture(item), el('span', {class: 'capline'}, caption));
+        card.addEventListener('click', play);
+        return card;
+      };
+      const lengthCard = (beats, caption) => tapCard(note(5, 0, beats), caption, () => previewLength(beats));
+      const questions = [
+        {question: '第 1 題：哪一個是高八度的 5？', options: [
+          {text: cellPicture(note(5, -1, 1)), label: '5，點在下面', reply: '點在下面，是低八度。'},
+          {text: cellPicture(note(5, 0, 1)), label: '5，沒有點', reply: '沒有點，是中間的 5。'},
+          {text: cellPicture(note(5, 1, 1)), label: '5，點在上面', correct: true, reply: '對，點在上面就是高八度。'}]},
+        {question: '第 2 題：哪一個只唱半拍？', options: [
+          {text: cellPicture(note(3, 0, 1)), label: '3，什麼都沒加', reply: '什麼都沒加，是 1 拍。'},
+          {text: cellPicture(note(3, 0, 0.5)), label: '3，下面一條線', correct: true, reply: '對，下面一條線是半拍。'},
+          {text: cellPicture(note(3, 0, 1.5)), label: '3，右邊一點', reply: '右邊有一點，是 1 拍半。'}]},
+        {question: '第 3 題：譜上寫「0」，要怎麼唱？', options: [
+          {text: '唱最低的音', reply: '0 不是一個音。'},
+          {text: '休息，不出聲', correct: true, reply: '對，0 是休止符。'},
+          {text: '唱 Do', reply: 'Do 是 1，不是 0。'}]},
+      ];
+      const quizPanel = el('div', {class: 'panel'}, el('h3', {}, '小考'));
+      const ask = index => {
+        if (index === questions.length) {
+          complete('老師定稿的譜，簡譜和五線譜兩種都有。簡譜的數字、點和線你都認識了，下一關來認識五線譜。');
+          return;
+        }
+        quizPanel.append(buildQuiz({...questions[index], onCorrect: () => ask(index + 1)}));
+      };
+      body.append(
+        el('div', {class: 'panel'}, el('h3', {}, '一、數字是音的名字'),
+          el('p', {}, '1 到 7 就是 Do、Re、Mi、Fa、Sol、La、Si。按按看，樓梯越高，聲音越高。'),
+          buildStairs(degree => previewTone(pitchHz(degree, 0)), true)),
+        el('div', {class: 'panel'}, el('h3', {}, '二、點點管高低'),
+          el('p', {}, '數字上面有點，高八度；下面有點，低八度。按按看。'),
+          el('div', {class: 'row'},
+            tapCard(note(1, -1, 1), '低八度的 1', () => previewTone(pitchHz(1, -1))),
+            tapCard(note(1, 0, 1), '中間的 1', () => previewTone(pitchHz(1, 0))),
+            tapCard(note(1, 1, 1), '高八度的 1', () => previewTone(pitchHz(1, 1))))),
+        el('div', {class: 'panel'}, el('h3', {}, '三、線和點管長短'),
+          el('p', {}, '數字下面的線、右邊的點、後面的橫線，告訴你唱多長。按按看每一種有多長。0 是休止符，休息不出聲。'),
+          el('div', {class: 'row'}, lengthCard(0.5, '半拍'), lengthCard(1, '1 拍'), lengthCard(1.5, '1 拍半'), lengthCard(2, '2 拍'), lengthCard(4, '4 拍'),
+            tapCard(note(0, 0, 1), '休止 1 拍', stopAll))),
+        quizPanel);
+      ask(0);
+    },
+  },
+  {
+    id: 'staff', station: 1, title: '五線譜教室',
+    mission: '五線譜用五條線記音。音符畫得越高，聲音越高。點點看每個音，再通過小考。',
+    mount(body, complete) {
+      const scale = [1, 2, 3, 4, 5, 6, 7].map(degree => note(degree, 0, 4)).concat(note(1, 1, 4));
+      const scaleStaff = staffBar(scale, {clef: true, endBar: 'none', height: 152});
+      if (scaleStaff.svg) {
+        scale.forEach((item, index) => {
+          const center = scaleStaff.noteX[index] + 8;
+          const hit = svgNode('rect', {class: 'hit', x: center - 21, y: 0, width: 42, height: 152, rx: 8, tabindex: 0, role: 'button',
+            'aria-label': `${SOLFEGE[index % 7]}，簡譜 ${item.degree}${item.octave ? '，高八度' : ''}`});
+          const choose = () => {
+            scaleStaff.svg.querySelectorAll('.hit').forEach(other => other.classList.toggle('on', other === hit));
+            previewTone(pitchHz(item.degree, item.octave));
+          };
+          hit.addEventListener('click', choose);
+          hit.addEventListener('keydown', event => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            choose();
+          });
+          const digit = svgNode('text', {class: 'stafflabel', x: center, y: 118, 'text-anchor': 'middle'});
+          digit.textContent = item.degree;
+          const name = svgNode('text', {class: 'staffname', x: center, y: 140, 'text-anchor': 'middle'});
+          name.textContent = SOLFEGE[index % 7];
+          scaleStaff.svg.append(digit, name);
+          if (item.octave > 0) scaleStaff.svg.append(svgNode('circle', {cx: center, cy: 97, r: 2.6, fill: '#1c2731'}));
+          scaleStaff.svg.append(hit);
+        });
+      }
+      const valueCard = (beats, name) => {
+        const item = note(5, 0, beats);
+        const card = el('button', {class: 'tapcard', type: 'button', 'aria-label': `${name}，${formatBeats(beats)}`},
+          staffBar([item], {endBar: 'none', height: 84}).holder, el('span', {class: 'jp big'}, noteCell(item), ...extensionCells(item)),
+          el('span', {class: 'capline'}, name), el('span', {class: 'capline'}, formatBeats(beats)));
+        card.addEventListener('click', () => previewLength(beats));
+        return card;
+      };
+      const oneNote = item => staffBar([item], {clef: true, endBar: 'none', height: 90}).holder;
+      const digitPicture = item => el('span', {class: 'jp big'}, noteCell(item));
+      const questions = [
+        {question: '第 1 題：這個音在簡譜是幾？（1＝C，也就是 Do 寫成 1）', extras: [oneNote(note(3, 0, 4))], options: [
+          {text: digitPicture(note(1, 0, 1)), label: '1', reply: '1 是 Do，在下面加的那條短線上。這個音比它高。'},
+          {text: digitPicture(note(3, 0, 1)), label: '3', correct: true, reply: '對！從 Do 往上數：Do、Re、Mi，是 3。'},
+          {text: digitPicture(note(5, 0, 1)), label: '5', reply: '5 是 Sol，還要再高兩格。'}]},
+        {question: '第 2 題：這個音呢？', extras: [oneNote(note(5, 0, 4))], options: [
+          {text: digitPicture(note(2, 0, 1)), label: '2', reply: '2 是 Re，就在 Do 的上面一格。這個音高多了。'},
+          {text: digitPicture(note(5, 0, 1)), label: '5', correct: true, reply: '對！Sol 坐在從下面數上來的第二條線上，是 5。'},
+          {text: digitPicture(note(6, 0, 1)), label: '6', reply: '6 是 La。這個音比 La 低一格。'}]},
+        {question: '第 3 題：這個音比較高，是哪一個？', extras: [oneNote(note(1, 1, 4))], options: [
+          {text: digitPicture(note(1, 0, 1)), label: '1，沒有點', reply: '中間的 1 在最下面的短線上。這個音高多了。'},
+          {text: digitPicture(note(1, 1, 1)), label: '1，點在上面', correct: true, reply: '對！這是高八度的 Do，簡譜寫 1 再加上面一點。'},
+          {text: digitPicture(note(7, 0, 1)), label: '7', reply: '7 是 Si，在它下面一格。'}]},
+        {question: '第 4 題：這個音符唱幾拍？', extras: [oneNote(note(5, 0, 2))], options: [
+          {text: '1 拍', reply: '1 拍的四分音符，頭是塗黑的。'},
+          {text: '2 拍', correct: true, reply: '對！空心的頭加一根棒子是二分音符，唱 2 拍。'},
+          {text: '4 拍', reply: '4 拍的全音符沒有棒子。'}]},
+      ];
+      const quizPanel = el('div', {class: 'panel'}, el('h3', {}, '小考'));
+      const ask = index => {
+        if (index === questions.length) {
+          complete('1＝C 的意思是：簡譜的 1 就是五線譜的 C（Do）。老師把〈Tasoki〉寫成 1＝C，所以 1 畫在下面加的短線上，5 畫在第二條線上。');
+          return;
+        }
+        quizPanel.append(buildQuiz({...questions[index], onCorrect: () => ask(index + 1)}));
+      };
+      body.append(
+        el('div', {class: 'panel'}, el('h3', {}, '一、五條線，音一格一格往上'),
+          el('p', {}, '五線譜有五條線、四個間。音符可以坐在線上，也可以坐在間裡，每往上一格，聲音就高一個音。最左邊的符號叫高音譜號。最下面的 Do 太低，五條線不夠用，所以幫它加一條短線。點點看每個音。'),
+          el('div', {class: 'staffscroll'}, scaleStaff.holder)),
+        el('div', {class: 'panel'}, el('h3', {}, '二、音符的樣子管長短'),
+          el('p', {}, '頭塗黑還是空心、有沒有棒子和尾巴，決定唱多長。每張卡片下面是一樣長的簡譜。按按看。'),
+          el('div', {class: 'row'}, valueCard(0.5, '八分音符'), valueCard(1, '四分音符'), valueCard(1.5, '附點四分音符'), valueCard(2, '二分音符'), valueCard(4, '全音符'))),
+        quizPanel);
+      ask(0);
+    },
+  },
+  {
+    id: 'match', station: 1, title: '兩種譜對對看',
+    mission: '老師的譜，五線譜和簡譜是一起印的，兩行寫的是同一段旋律。把它們配起來。',
+    mount(body, complete) {
+      const candidates = [
+        {name: '甲', items: [note(1, 0, 1), note(1, 0, 1), note(2, 0, 0.5), note(3, 0, 0.5), note(5, 0, 1)],
+          reply: '音的高低對了，長短不一樣。簡譜第一個音有附點，是 1 拍半；這裡只畫了 1 拍。'},
+        {name: '乙', items: SCORE[2].map(item => ({...item, glide: false})), correct: true, reply: '配對成功！高低和長短都一樣。'},
+        {name: '丙', items: [note(1, 0, 1.5), note(1, 0, 0.5), note(3, 0, 0.5), note(5, 0, 0.5), note(6, 0, 1)],
+          reply: '長短對了，後面三個音畫得太高。數數看 2、3、5 應該坐在哪一格。'},
+      ];
+      const firstLine = el('p', {class: 'fb', role: 'status', 'aria-live': 'polite'});
+      const secondPanel = el('div', {class: 'panel', hidden: true});
+      let firstSolved = false;
+      const cards = candidates.map(candidate => {
+        const card = el('div', {class: 'choice'}, el('div', {class: 'staffscroll'}, staffBar(candidate.items, {clef: true, time: true}).holder));
+        const pick = el('button', {class: 'btn', type: 'button'}, `選${candidate.name}`);
+        pick.addEventListener('click', () => {
+          if (firstSolved) return;
+          card.classList.add(candidate.correct ? 'ok' : 'bad');
+          setFeedback(firstLine, Boolean(candidate.correct), candidate.reply);
+          if (!candidate.correct) return;
+          firstSolved = true;
+          secondPanel.hidden = false;
+          secondPanel.scrollIntoView({behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest'});
+        });
+        card.append(el('div', {class: 'row'}, playButton(`▶ 聽${candidate.name}`, () => playNotes(candidate.items)), pick));
+        return card;
+      });
+      const worksheet = pitchWorksheet({
+        barIndexes: [7],
+        onSolved: () => complete('老師只要打好簡譜，電腦就會自動排出對應的五線譜，所以兩種譜永遠一樣。接下來回到〈Tasoki〉，開始聽寫。'),
+      });
+      secondPanel.append(el('h3', {}, '第二題：五線譜翻成簡譜'),
+        el('p', {}, '這是〈Tasoki〉的第 8 小節。看五線譜，把每個音的數字填進簡譜。記得 Do 是 1。'),
+        el('div', {class: 'staffscroll'}, staffBar(SCORE[7].map(item => ({...item, glide: false})), {clef: true, time: true}).holder),
+        worksheet.sheet, worksheet.stairs, worksheet.actions, worksheet.line);
+      body.append(
+        el('div', {class: 'panel'}, el('h3', {}, '第一題：簡譜翻成五線譜'),
+          el('p', {}, '這是〈Tasoki〉第 3 小節的簡譜。下面哪一行五線譜跟它一樣？'),
+          el('div', {class: 'jp big'}, staticBar(SCORE[2].map(item => ({...item, glide: false})))),
+          el('div', {class: 'row'}, ...cards), firstLine),
+        secondPanel);
+    },
+  },
+  {
+    id: 'tonic', station: 2, title: '找主音',
+    mission: '一首歌裡有一個音最像「家」，樂句唱完常常回到它，這個音叫做主音。聽領唱最後的長音，在琴鍵上找出一樣高的音。',
+    mount(body, complete) {
+      const names = {55: 'G', 56: 'G♯', 57: 'A', 58: 'A♯', 59: 'B', 60: 'C', 61: 'C♯', 62: 'D'};
+      const blackLeft = {56: '20%', 58: '40%', 61: '80%'};
+      const tonicKey = 59;
+      let selected = null;
+      let solved = false;
+      const piano = el('div', {class: 'piano'});
+      const line = el('p', {class: 'fb', role: 'status', 'aria-live': 'polite'});
+      Object.keys(names).map(Number).forEach(midi => {
+        const isBlack = midi in blackLeft;
+        const key = el('button', {class: isBlack ? 'k' : 'w', type: 'button', style: isBlack ? `left:${blackLeft[midi]}` : null, 'aria-label': `琴鍵 ${names[midi]}`}, names[midi]);
+        key.addEventListener('click', () => {
+          selected = midi;
+          piano.querySelectorAll('button').forEach(other => other.classList.toggle('sel', other === key));
+          previewTone(440 * 2 ** ((midi - 69 - 0.33) / 12));
+        });
+        piano.append(key);
+      });
+      const confirm = el('button', {class: 'btn primary', type: 'button'}, '就是這個音');
+      confirm.addEventListener('click', () => {
+        if (solved) return;
+        if (selected === null) { setFeedback(line, false, '先按一個琴鍵，聽聽看。'); return; }
+        if (selected !== tonicKey) {
+          setFeedback(line, false, `不一樣高。${names[selected]} 比錄音${selected > tonicKey ? '高，往左邊' : '低，往右邊'}找。`);
+          return;
+        }
+        solved = true;
+        setFeedback(line, true, '找到了！長輩唱的主音就在 B。');
+        complete('長輩唱的主音在 B 附近，比鋼琴的 B 還低一點點。老師把它當作 1（Do），其他的音都跟它比高低。為了好讀，練唱用的譜寫成 1＝C；老師另外也留了一份原調的譜。');
+      });
+      body.append(
+        el('div', {class: 'panel'}, el('p', {}, '老師把錄音放慢到 0.75 倍和 0.5 倍，一個音一個音聽。你也可以換速度。'),
+          el('div', {class: 'row'}, recordingButton('▶ 聽最後的長音', 9.25, LEAD_END), speedControl())),
+        el('div', {class: 'panel'}, el('p', {}, '按琴鍵會發出聲音。跟錄音比一比，找到一樣高的就按「就是這個音」。'), piano, el('div', {class: 'row'}, confirm), line));
+    },
+  },
+  {
+    id: 'pitch', station: 2, title: '音高偵探',
+    mission: '主音是 1。其他的音比 1 高多少？聽錄音，把「？」換成數字。第一個音已經幫你寫好了。',
+    mount(body, complete) {
+      const worksheet = pitchWorksheet({
+        barIndexes: [2, 3],
+        fixedKeys: ['2:0'],
+        onSolved: () => complete('發現了嗎？這兩小節只用到 1、2、3、5，沒有 4 和 7。整首〈Tasoki〉只用 1、2、3、5、6 這五個音。'),
+      });
+      body.append(
+        el('div', {class: 'panel'},
+          el('div', {class: 'row'}, recordingButton('▶ 聽第 3 小節', BAR_START[2], BAR_START[3]), recordingButton('▶ 聽第 4 小節', BAR_START[3], BAR_START[4] + 0.05), speedControl()),
+          worksheet.sheet,
+          el('p', {}, '先點一個「？」，再按下面的數字。樓梯越高，聲音越高。'),
+          worksheet.stairs, worksheet.actions, worksheet.line));
+    },
+  },
+  rhythmLevel({
+    id: 'rhythm', songKey: 'tasoki', station: 2, title: '拍子偵探',
+    mission: '音有多高寫好了，還要寫每個音唱多長。〈Tasoki〉是 4/4 拍，每個小節要剛好 4 拍。點音符，換成對的長度。',
+    barIndex: 2, clip: [BAR_START[2], BAR_START[3]], legend: true,
+    doneNote: '數字下面畫一條線是半拍，右邊加一點是一拍半，後面加一條橫線是兩拍。老師聽校時也是一小節一小節數，不是 4 拍就先不往下。',
+  }),
+  {
+    id: 'melisma', station: 2, title: '一個字，好多音',
+    mission: '「tasoki」只有三個字，長輩卻唱了好多個音。看音高曲線，數數看最後的「ki」唱了幾個音。',
+    mount(body, complete) {
+      const from = 2.57;
+      const to = 5.05;
+      const curve = buildCurve({from, to, low: -1.6, high: 8.8, showDigits: false, title: '第 2 小節 tasoki 的音高曲線',
+        labels: [{time: 2.60, lyric: 'ta'}, {time: 2.92, lyric: 'so'}, {time: 3.22, lyric: 'ki'}]});
+      const wrongBar = [note(2, 0, 0.5, 'ta'), note(3, 0, 0.5, 'so'), note(5, 0, 3, 'ki')];
+      const second = el('div', {class: 'panel', hidden: true});
+      const secondLine = el('p', {class: 'fb', role: 'status', 'aria-live': 'polite'});
+      let solved = false;
+      const option = (name, items, correct) => {
+        const card = el('div', {class: 'choice'}, el('div', {class: 'jp big'}, staticBar(items, {following: SCORE[2][0]})));
+        const pick = el('button', {class: 'btn', type: 'button'}, `選${name}`);
+        pick.addEventListener('click', () => {
+          if (solved) return;
+          card.classList.add(correct ? 'ok' : 'bad');
+          setFeedback(secondLine, correct, correct ? '對。少記了轉音，唱起來就不像長輩唱的了。' : '聽聽看：這樣唱，ki 是直直的一個長音。跟錄音一樣嗎？');
+          if (!correct) return;
+          solved = true;
+          complete('一個字拉長、轉了好幾個音，叫做轉音。譜上歌詞只寫在第一個音下面。紅色箭頭是滑音：聲音是滑過去的，不是跳過去的。老師照著音高曲線，把轉音和滑音一個一個記下來。');
+        });
+        card.append(el('div', {class: 'row'}, playButton(`▶ 聽${name}`, () => playNotes(items)), pick));
+        return card;
+      };
+      second.append(el('p', {class: 'q'}, '老師的規則：轉音要照實際唱的記。哪一個譜才對？'),
+        el('div', {class: 'row'}, option('甲', wrongBar, false), option('乙', SCORE[1], true)), secondLine);
+      const first = buildQuiz({
+        question: '「ki」這個字，一共唱了幾個音？',
+        options: [
+          {text: '1 個', reply: '看曲線：ki 後面的線停在幾個不同的高度？'},
+          {text: '2 個', reply: '再數一次：線先在最高的地方，然後往下、再往下、又往上。'},
+          {text: '4 個', correct: true, reply: '對！ki 一口氣唱了 5、3、2、3 四個音。'}],
+        onCorrect: () => { second.hidden = false; second.scrollIntoView({behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest'}); },
+      });
+      body.append(
+        el('div', {class: 'panel'}, el('div', {class: 'curvewrap', style: 'box-shadow:none;width:100%'}, curve.svg),
+          el('div', {class: 'row'}, curvePlayButton('▶ 聽這一小節', curve, from, to - 0.05), speedControl()), first),
+        second);
+    },
+  },
+  {
+    id: 'octave', station: 3, title: '高還是低？',
+    mission: '答唱時，男生和女生一起唱同一個旋律：男生低八度，女生高八度。老師的規則是只記女聲。',
+    mount(body, complete) {
+      const truth = SCORE[6];
+      const phrase = [...SCORE[5], ...SCORE[6]];
+      const lowPhrase = phrase.map(item => ({...item, octave: item.octave - 1, glide: false}));
+      const current = truth.map(item => item.octave - 1);
+      let solved = false;
+      const sheet = el('div', {class: 'jp big'});
+      const line = el('p', {class: 'fb', role: 'status', 'aria-live': 'polite'});
+      const actions = el('div', {class: 'row'});
+      const fixPanel = el('div', {class: 'panel', hidden: true});
+      const shownNotes = () => truth.map((item, index) => ({...item, octave: current[index], glide: false}));
+      const draw = focusIndex => {
+        const bar = el('span', {class: 'bar'});
+        shownNotes().forEach((item, index) => {
+          const button = noteCell(item, {tag: 'button'});
+          button.classList.add('cell');
+          button.disabled = solved;
+          button.setAttribute('aria-label', `${item.lyric}：${item.degree}，${item.octave > 0 ? '高八度' : item.octave < 0 ? '低八度' : '中間'}，點一下換高低`);
+          button.addEventListener('click', () => {
+            current[index] = current[index] === 1 ? -1 : current[index] + 1;
+            previewTone(pitchHz(item.degree, current[index]));
+            draw(index);
+          });
+          bar.append(button);
+        });
+        sheet.replaceChildren(bar);
+        if (focusIndex !== undefined) sheet.querySelectorAll('button')[focusIndex].focus();
+      };
+      const finish = text => {
+        solved = true;
+        draw();
+        setFeedback(line, true, text);
+        complete('老師最早的初稿，答唱這幾小節也寫得比較低。一小節一小節聽校之後，才改成女聲的高度。數字上面有點是高八度，下面有點是低八度。');
+      };
+      const countTry = revealAfterTries(actions, () => { truth.forEach((item, index) => { current[index] = item.octave; }); finish('這是女聲的高度。對照錄音再聽一次。'); });
+      const checkButton = el('button', {class: 'btn primary', type: 'button'}, '檢查');
+      checkButton.addEventListener('click', () => {
+        if (solved) return;
+        const wrongCount = truth.filter((item, index) => item.octave !== current[index]).length;
+        if (!wrongCount) { finish('改好了，跟女聲一樣高！'); return; }
+        setFeedback(line, false, `還有 ${wrongCount} 個音的高低不對。聽聽錄音裡女生的聲音。`);
+        countTry();
+      });
+      actions.append(playButton('▶ 聽我改的', () => playNotes(shownNotes())), checkButton);
+      fixPanel.append(el('p', {class: 'q'}, '這一小節照男聲寫，太低了。點音符換高低，改成女聲的高度。'),
+        el('p', {}, '數字上面有點是高八度，下面有點是低八度。'), sheet, actions, line);
+      const first = buildQuiz({
+        question: '先聽錄音，再聽甲和乙。哪一個是女生的高度？',
+        extras: [el('div', {class: 'row'}, recordingButton('▶ 聽答唱的開頭', BAR_START[5], BAR_START[7]), speedControl()),
+          el('div', {class: 'row'}, playButton('▶ 聽甲', () => playNotes(lowPhrase)), playButton('▶ 聽乙', () => playNotes(phrase)))],
+        options: [
+          {text: '甲', reply: '甲比較低，是男生的高度。再聽一次錄音裡最高的聲音。'},
+          {text: '乙', correct: true, reply: '對。乙比較高，是女生唱的。'}],
+        onCorrect: () => { fixPanel.hidden = false; fixPanel.scrollIntoView({behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest'}); },
+      });
+      body.append(el('div', {class: 'panel'}, first), fixPanel);
+      draw();
+    },
+  },
+  {
+    id: 'bars', station: 3, title: '小節檢查員',
+    mission: '定稿前要檢查每個小節是不是剛好 4 拍。下面三個小節是練習稿，有一個小節拍子不對。點點看是哪一個。',
+    mount(body, complete) {
+      const wrongBeats = [0.5, 1, 0.5, 0.5, 1];
+      const practice = [
+        {barIndex: 3, beats: wrongBeats},
+        {barIndex: 7, beats: SCORE[7].map(item => item.beats)},
+        {barIndex: 8, beats: SCORE[8].map(item => item.beats)},
+      ];
+      const truth = SCORE[3];
+      const editor = durationEditor(truth, wrongBeats);
+      const pickLine = el('p', {class: 'fb', role: 'status', 'aria-live': 'polite'});
+      const fixLine = el('p', {class: 'fb', role: 'status', 'aria-live': 'polite'});
+      const actions = el('div', {class: 'row'});
+      const fixPanel = el('div', {class: 'panel', hidden: true});
+      let found = false;
+      let solved = false;
+      const picks = el('div', {class: 'row'});
+      practice.forEach(entry => {
+        const items = SCORE[entry.barIndex].map((item, index) => ({...item, beats: entry.beats[index], glide: false}));
+        const total = sumBeats(entry.beats);
+        const sumText = `${entry.beats.map(value => BEAT_NAME[value].replace(' ', '')).join('＋')}＝${formatBeats(total)}`;
+        const button = el('button', {class: 'pick', type: 'button', 'aria-label': `第 ${entry.barIndex + 1} 小節`}, el('span', {class: 'jp'}, staticBar(items)));
+        button.addEventListener('click', () => {
+          if (found) return;
+          if (total === 4) {
+            button.classList.add('ok');
+            setFeedback(pickLine, false, `${sumText}，這小節沒問題。再找找。`);
+            return;
+          }
+          found = true;
+          button.classList.add('found');
+          setFeedback(pickLine, true, `${sumText}，少了半拍！聽錄音，把它修好。`);
+          fixPanel.hidden = false;
+          fixPanel.scrollIntoView({behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest'});
+        });
+        picks.append(button);
+      });
+      const finish = text => {
+        solved = true;
+        setFeedback(fixLine, true, text);
+        complete('老師的改譜工具會自動數拍子：哪個小節不是 4 拍，畫面就會提醒，那一首也不能定稿。');
+      };
+      const countTry = revealAfterTries(actions, () => { editor.reveal(); finish('這是長輩唱的長短。對照錄音再聽一次。'); });
+      const checkButton = el('button', {class: 'btn primary', type: 'button'}, '檢查');
+      checkButton.addEventListener('click', () => {
+        if (solved) return;
+        const result = judgeDuration(editor, truth);
+        if (result.ok) { finish(result.text); return; }
+        setFeedback(fixLine, false, result.text);
+        countTry();
+      });
+      actions.append(playButton('▶ 聽我改的（有拍點）', () => playNotes(editor.notes(), {withClick: true})), checkButton);
+      fixPanel.append(el('h3', {}, '修好第 4 小節'),
+        el('div', {class: 'row'}, recordingButton('▶ 聽第 4 小節', BAR_START[3], BAR_START[4] + 0.05), speedControl()),
+        editor.sheet, editor.meter, editor.totalLine, actions, fixLine);
+      body.append(el('div', {class: 'panel'}, picks, pickLine), fixPanel);
+    },
+  },
+  finalLevel({
+    id: 'final', songKey: 'tasoki', station: 3, title: '蓋章定稿',
+    mission: '全部校完了！老師的定稿譜上面是五線譜、下面是簡譜。一邊看譜一邊聽，做完三項檢查，就可以蓋章定稿。',
+    rows: [0, 3, 5, 8], marks: {0: '領', 5: '答'}, repeatAt: [10], tempoText: '每分鐘 109 拍',
+    follow: BAR_START.map((start, index) => [start, index]), followRange: [0.35, PASS_END],
+    steps: ['先問長輩，同意了才錄音', '分出領唱和答唱，記下歌詞', '放慢錄音，找到主音', '寫下每個音有多高', '寫下每個音唱多長，每小節 4 拍',
+      '照實際唱的記下轉音和滑音', '答唱只記女聲的高度', '一小節一小節聽校，全部對了才定稿'],
+    doneNote: '恭喜定稿！老師定稿之後，這首歌的譜就會鎖起來，不能再亂改。九首歌都這樣一小節一小節聽校，才變成古謠隊現在練唱用的譜。接下來換你自己採兩首新歌。',
+  }),
+
+  /* ---------- 第五站：第 6 首〈32 遠洋捕魚會唱的歌〉 ---------- */
+  {
+    id: 'fish-ab', song: 'fish', station: 4, title: '兩段與歌詞',
+    mission: '〈遠洋捕魚會唱的歌〉分成兩段，老師在譜上標 A 和 B。先聽兩段，再幫老師決定一個字要不要寫。',
+    mount(body, complete) {
+      body.append(el('div', {class: 'panel'},
+        el('div', {class: 'row'}, recordingButton('▶ 聽 A 段', 0.75, 11.3), recordingButton('▶ 聽 B 段', 12.1, 23.7), speedControl())));
+      mountQuizChain(body, [
+        {question: 'A 段一開頭的「i yo i yan」，四個字唱得怎麼樣？', options: [
+          {text: '越唱越高', reply: '再聽一次開頭：四個字有往上爬嗎？'},
+          {text: '四個字都一樣高', correct: true, reply: '對！四個字都唱低音 6，譜上寫四個下面有點的 6。'},
+          {text: '越唱越低', reply: '再聽一次開頭：四個字有往下走嗎？'}]},
+        {question: 'B 段有一句，歌詞單上寫「hoy yay yo in」。老師放慢錄音，聽到中間多唱了一個「hi」。譜上要怎麼寫？',
+          extras: [recordingButton('▶ 聽這一句', 17.35, 20.05)],
+          options: [
+            {text: 'hoy yay yo in（照歌詞單）', reply: '歌詞單也可能漏字。再聽一次這一句。'},
+            {text: 'hoy yay hi yo in（照聽到的）', correct: true, reply: '對，長輩真的有唱 hi，就要寫上去。'}]},
+      ], () => complete('老師校這首歌時，在 B 段補上了錄音裡聽到的「hi」。這就是〈Tasoki〉學過的規則：歌詞照實際唱的寫。'));
+    },
+  },
+  {
+    id: 'fish-end', song: 'fish', station: 4, title: '最後停在哪？',
+    mission: '〈Tasoki〉唱完停在 1。這首歌唱到最後一個長音，停在哪一個音？先聽錄音，再按下面的音比一比。',
+    mount(body, complete) {
+      const candidates = [note(1, 0, 1), note(5, -1, 1), note(6, -1, 1)];
+      const names = ['1', '低音 5', '低音 6'];
+      const picture = item => el('span', {class: 'jp big'}, noteCell(item));
+      const cards = candidates.map((item, index) => {
+        const card = el('button', {class: 'tapcard', type: 'button', 'aria-label': `試聽${names[index]}`}, picture(item), el('span', {class: 'capline'}, `試聽${names[index]}`));
+        card.addEventListener('click', () => previewTone(pitchHz(item.degree, item.octave)));
+        return card;
+      });
+      body.append(el('div', {class: 'panel'},
+        el('div', {class: 'row'}, recordingButton('▶ 聽最後一句', 42.55, 48.6), speedControl()),
+        el('p', {}, '按卡片會發出那個音，跟錄音最後的長音比比看。'),
+        el('div', {class: 'row'}, ...cards)));
+      mountQuizChain(body, [
+        {question: '錄音最後的長音，是哪一個？', options: [
+          {text: picture(candidates[0]), label: '1', reply: '1 比錄音最後的音高。往下找。'},
+          {text: picture(candidates[1]), label: '低音 5', reply: '低音 5 比錄音最後的音還低一點。'},
+          {text: picture(candidates[2]), label: '低音 6', correct: true, reply: '對！最後停在低音 6。'}]},
+      ], () => complete('老師在這首歌的譜上註明「結束音 6」。不是每一首歌都停在 1，採譜時照長輩最後唱的音來記。'));
+    },
+  },
+  pitchLevel({
+    id: 'fish-pitch', songKey: 'fish', station: 4, title: '音高偵探',
+    mission: '這是 B 段的第 7、8 小節。聽錄音，把「？」換成數字。第一個音已經幫你寫好了。',
+    barIndexes: [6, 7], clip: [14.8, 20.05],
+    doneNote: '這兩小節用到 1、2、3 和低音 6。整首〈遠洋捕魚會唱的歌〉只用 1、2、3、5、6 這五個音，和〈Tasoki〉一樣。',
+  }),
+  rhythmLevel({
+    id: 'fish-rhythm', songKey: 'fish', station: 4, title: '拍子偵探',
+    mission: '第 2 小節有兩個字拉得比較長、兩個字很短。點音符，換成對的長度，湊滿 4 拍。',
+    barIndex: 1, clip: [2.85, 5.3],
+    doneNote: '「in」和「yan」各唱 1 拍半，「hoy」和「hay」各唱半拍。1 拍半在簡譜寫成數字右邊加一點；「in」後面的紅色箭頭是滑音，聲音從 3 滑上去。',
+  }),
+  finalLevel({
+    id: 'fish-final', songKey: 'fish', station: 4, title: '蓋章定稿',
+    mission: '第 6 首校完了！上面是五線譜、下面是簡譜。一邊看譜一邊聽，做完三項檢查，就可以蓋章定稿。',
+    rows: [0, 3, 5, 7], marks: {0: 'A', 5: 'B'}, repeatAt: [9], tempoText: '每分鐘 107 拍',
+    follow: [[0.83, 0], [2.96, 1], [5.18, 2], [7.75, 3], [10.0, 4], [12.19, 5], [14.92, 6], [17.5, 7], [19.95, 8], [22.3, 9]],
+    followRange: [0.75, 23.7],
+    doneNote: '第 6 首定稿！錄音裡長輩把 A、B 兩段唱了兩遍，所以譜的最後有反覆記號。下一站是最後一首。',
+  }),
+
+  /* ---------- 第六站：第 7 首〈7 漂亮手勢〉 ---------- */
+  {
+    id: 'hand-tempo', song: 'hand', station: 5, title: '速度變快了',
+    mission: '〈漂亮手勢〉唱到一半，速度會改變。聽兩個片段，找出哪裡不一樣。',
+    mount(body, complete) {
+      body.append(el('div', {class: 'panel'},
+        el('div', {class: 'row'}, recordingButton('▶ 聽片段一（開頭）', 0.4, 10.0), recordingButton('▶ 聽片段二（中間）', 20.55, 27.85), speedControl())));
+      mountQuizChain(body, [
+        {question: '哪一個片段唱得比較快？', options: [
+          {text: '片段一', reply: '再聽一次：哪一段的字一個接一個，跟得比較急？'},
+          {text: '片段二', correct: true, reply: '對！片段二快很多。'}]},
+        {question: '譜上用「♩＝76」和「♩＝130」寫速度，數字是一分鐘唱幾拍。片段二要寫哪一個？', options: [
+          {text: '♩＝76', reply: '76 拍比較慢，是開頭的速度。'},
+          {text: '♩＝130', correct: true, reply: '對，一分鐘 130 拍，比 76 快很多。'}]},
+        {question: '譜的最後寫著「D.C.」，意思是「從頭」。唱到那裡要怎麼做？', options: [
+          {text: '停下來，結束', reply: 'D.C. 不是結束的意思。'},
+          {text: '回到第 1 小節，再唱一遍', correct: true, reply: '對！錄音裡長輩唱完，真的又回到開頭唱了一遍。'},
+          {text: '跳過下一段', reply: 'D.C. 是回到開頭，不是跳過。'}]},
+      ], () => complete('老師用錄音量出速度：第 1～3 小節每分鐘大約 76 拍，第 4 小節起大約 130 拍。前三小節是一個人先領唱、大家再答唱一次；全曲唱完又從頭來一遍，所以譜上寫 D.C.。'));
+    },
+  },
+  pitchLevel({
+    id: 'hand-pitch', songKey: 'hand', station: 5, title: '音高偵探',
+    mission: '這是快的那一段裡的第 10、11 小節。聽錄音，把「？」換成數字。第一個音已經幫你寫好了。',
+    barIndexes: [9, 10], clip: [31.25, 35.1],
+    doneNote: '寫好了！這首歌也只用 1、2、3、5、6 五個音。三首歌都是這樣，這是很多阿美族歌謠常見的音階。',
+  }),
+  rhythmLevel({
+    id: 'hand-rhythm', songKey: 'hand', station: 5, title: '拍子偵探',
+    mission: '第 7 小節的「yen」拉得很長，後面的「yo」一個字轉了三個音。點音符換長度，湊滿 4 拍。',
+    barIndex: 6, clip: [25.9, 27.85],
+    doneNote: '「yen」唱 2 拍，簡譜在數字後面加一條橫線；「yo」轉了三個音：半拍、1 拍、半拍。',
+  }),
+  finalLevel({
+    id: 'hand-final', songKey: 'hand', station: 5, title: '蓋章定稿',
+    mission: '最後一首校完了！注意譜上的速度記號、反覆記號和 D.C.。一邊看譜一邊聽，做完三項檢查，就可以蓋章定稿。',
+    rows: [0, 3, 6, 9, 12], marks: {0: '領／答', 3: '♩＝130'}, endMarks: {14: 'D.C.'}, repeatAt: [2], finalBar: true,
+    tempoText: '每分鐘 76 拍，第 4 小節起 130 拍',
+    follow: [[0.45, 0], [4.02, 1], [7.3, 2], [10.53, 0], [14.19, 1], [17.4, 2], [20.63, 3], [22.49, 4], [24.26, 5], [26.0, 6],
+      [27.77, 7], [29.57, 8], [31.37, 9], [33.23, 10], [34.97, 11], [36.98, 12], [38.84, 13], [40.7, 14]],
+    followRange: [0.4, 43.2],
+    doneNote: '三首歌都定稿了！你跟老師一樣，從部落的錄音一路寫到看得懂的譜。想看九首歌完整的譜和錄音，可以回到採譜聽校網站。',
+  }),
+];
+
+/* ================= 畫面切換與進度 ================= */
+const home = byId('home');
+const stage = byId('stage');
+
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({done: state.done, speed: state.speed})); }
+  catch (error) { /* 這台裝置不能存進度，不影響遊戲 */ }
+}
+function loadSaved() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; }
+  catch (error) { return {}; }
+}
+function refreshProgress() {
+  const doneCount = LEVELS.filter(level => state.done[level.id]).length;
+  const dots = LEVELS.map((level, index) => el('i', {class: `${state.done[level.id] ? 'done' : ''}${state.view === index ? ' now' : ''}`}));
+  byId('dots').replaceChildren(...dots, el('span', {class: 'count'}, `完成 ${doneCount} / ${LEVELS.length}`));
+  document.querySelectorAll('[data-level]').forEach(button => button.classList.toggle('done', Boolean(state.done[LEVELS[Number(button.dataset.level)].id])));
+  byId('allClear').hidden = doneCount < LEVELS.length;
+}
+function showHome() {
+  stopAll();
+  state.view = 'home';
+  song = SONGS.tasoki;
+  useRecording(song);
+  stage.hidden = true;
+  home.hidden = false;
+  refreshProgress();
+  window.scrollTo(0, 0);
+}
+/** 打開第 index 關（從 0 算起）。 */
+function openLevel(index) {
+  stopAll();
+  const level = LEVELS[index];
+  const isLast = index === LEVELS.length - 1;
+  song = SONGS[level.song || 'tasoki'];
+  useRecording(song);
+  state.view = index;
+  home.hidden = true;
+  stage.hidden = false;
+  const body = el('div', {class: 'lvbody'});
+  const noteBox = el('aside', {class: 'tnote', hidden: true});
+  const nextButton = el('button', {class: 'btn primary', type: 'button', hidden: true}, isLast ? '回到地圖' : `下一關：${LEVELS[index + 1].title} →`);
+  nextButton.addEventListener('click', () => (isLast ? showHome() : openLevel(index + 1)));
+  const complete = noteText => {
+    state.done[level.id] = true;
+    save();
+    refreshProgress();
+    noteBox.textContent = noteText;
+    noteBox.hidden = false;
+    nextButton.hidden = false;
+    noteBox.scrollIntoView({behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest'});
+  };
+  stage.replaceChildren(
+    el('header', {class: 'lvhead'},
+      el('p', {class: 'eyebrow'}, `第${'一二三四五六'[level.station]}站　${STATIONS[level.station]}　第 ${index + 1} 關／共 ${LEVELS.length} 關`),
+      el('h2', {}, level.title), el('p', {class: 'mission'}, level.mission)),
+    body, noteBox,
+    el('div', {class: 'row lvnav'}, el('button', {class: 'btn ghost', type: 'button', onclick: showHome}, '← 回地圖'), nextButton));
+  level.mount(body, complete);
+  refreshProgress();
+  window.scrollTo(0, 0);
+}
+
+/** 首頁的音高曲線：領唱五個小節，加上老師聽寫出來的簡譜。 */
+function mountHero() {
+  const leadNotes = SCORE.slice(0, 5).flat();
+  const curve = buildCurve({from: 0.3, to: LEAD_END, low: -6.8, high: 8.8, barStarts: BAR_START.slice(0, 5),
+    title: '〈Tasoki〉領唱的音高曲線與簡譜',
+    labels: leadNotes.map((item, index) => ({time: LEAD_ONSETS[index], degree: item.degree, octave: item.octave, lyric: item.lyric}))});
+  byId('heroCurve').append(curve.svg);
+  byId('heroPlay').append(curvePlayButton('▶ 聽長輩領唱', curve, 0.35, LEAD_END));
+}
+
+function start(restored) {
+  const saved = loadSaved();
+  state.done = {...(saved.done || {}), ...(restored.done || {})};
+  state.speed = [1, 0.75, 0.5].includes(restored.speed) ? restored.speed : [1, 0.75, 0.5].includes(saved.speed) ? saved.speed : 0.75;
+  mountHero();
+  useRecording(song);
+  byId('brand').addEventListener('click', showHome);
+  document.querySelectorAll('[data-level]').forEach(button => button.addEventListener('click', () => openLevel(Number(button.dataset.level))));
+  byId('resetProgress').addEventListener('click', () => { state.done = {}; save(); refreshProgress(); showToast('完成紀錄已經清除。'); });
+  if (Number.isInteger(restored.view) && LEVELS[restored.view]) openLevel(restored.view);
+  else refreshProgress();
+}
+
+// 頁面更新版本時，保留玩家正在玩的關卡與進度
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({done: state.done, speed: state.speed, view: state.view}));
+if (hot && hot.ready) hot.ready(start);
+else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
